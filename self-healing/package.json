@@ -29,7 +29,7 @@
     "esprima": "^4.0.1",
     "escodegen": "^2.1.0",
     "diff": "^5.1.0",
-    "minimatch": "^9.0.3",
+    "minimatch": "^11.0.10",
     "glob": "^10.3.10",
     "bull": "^4.12.0",
     "bullmq": "^4.15.0",
