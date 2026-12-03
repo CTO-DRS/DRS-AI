@@ -10,6 +10,7 @@ import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ServerGate from '@/components/ServerGate';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import { Loader2 } from 'lucide-react';
 import './App.css';
 
@@ -44,6 +45,7 @@ function App() {
           <AuthProvider>
             <ChatProvider>
               <Router>
+                <ErrorBoundary>
                 <Routes>
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
@@ -85,6 +87,7 @@ function App() {
                   } />
                 </Route>
               </Routes>
+                </ErrorBoundary>
             </Router>
             <Toaster />
             </ChatProvider>

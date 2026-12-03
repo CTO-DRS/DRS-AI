@@ -54,7 +54,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const loadModels = async () => {
     try {
       const response = await chatService.getModels();
-      setAvailableModels(response.data.models);
+      // Backend envelope: { success, data: { models } } — the old
+      // response.data.models read undefined and crashed the page.
+      const models = response.data?.data?.models ?? response.data?.models ?? [];
+      setAvailableModels(models);
+      // Auto-select an installed model when the saved/default one is missing
+      // on this Ollama host (default 'llama3.2' need not exist) — otherwise
+      // every send fails server-side with CHAT_FAILED.
+      if (models.length > 0) {
+        setSelectedModel(prev => (models.some(m => m.id === prev) ? prev : models[0].id));
+      }
     } catch {
       toast.error(t('chat.loadModelsFailed'));
     }
@@ -63,7 +72,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const loadConversations = async () => {
     try {
       const response = await chatService.getConversations();
-      setConversations(response.data.conversations);
+      setConversations(response.data?.data?.conversations ?? response.data?.conversations ?? []);
     } catch {
       toast.error(t('chat.loadConversationsFailed'));
     }
@@ -72,8 +81,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const loadConversation = async (id: string) => {
     try {
       const response = await chatService.getConversation(id);
-      setCurrentConversation(response.data.conversation);
-      const persisted = response.data.conversation.messages as Array<
+      const conversation = response.data?.data?.conversation ?? response.data?.conversation;
+      setCurrentConversation(conversation);
+      const persisted = conversation.messages as Array<
         Omit<Message, 'timestamp'> & { createdAt: string }
       >;
       setMessages(persisted.map(m => ({
@@ -235,10 +245,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       // Fall back to the plain (non-streaming) POST.
       try {
         const response = await chatService.sendMessage(fallbackContent, selectedModel, conversationId);
+        const msg = response.data?.data?.message ?? response.data?.message;
         setMessages(prev =>
           prev.map(m =>
             m.id === assistantId
-              ? { ...m, content: response.data.message.content, metadata: response.data.message.metadata }
+              ? { ...m, content: msg.content, metadata: msg.metadata }
               : m
           )
         );
@@ -326,7 +337,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     try {
       const response = await chatService.createConversation();
       await loadConversations();
-      setCurrentConversation(response.data.conversation);
+      setCurrentConversation(response.data?.data?.conversation ?? response.data?.conversation);
       setMessages([]);
     } catch {
       toast.error(t('chat.createConversationFailed'));

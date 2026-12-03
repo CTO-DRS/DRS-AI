@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { useT } from '@/i18n';
-import { Sparkles, Loader2, UserPlus } from 'lucide-react';
+import { Sparkles, Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -20,6 +20,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   if (isAuthenticated) {
     navigate('/');
@@ -28,7 +29,7 @@ export default function Register() {
 
   const validate = (): string => {
     if (!/^[A-Za-z0-9]{3,50}$/.test(username)) {
-      return t('auth.usernamePlaceholder');
+      return t('auth.usernameInvalid');
     }
     if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
       return t('auth.passwordHint');
@@ -38,6 +39,20 @@ export default function Register() {
     }
     return '';
   };
+
+  // Live password strength hint (client-side only; server rules unchanged).
+  const strength = (() => {
+    const hasLetter = /[A-Za-z]/.test(password);
+    const hasDigit = /\d/.test(password);
+    const hasSymbol = /[^A-Za-z0-9]/.test(password);
+    if (password.length >= 14 && hasLetter && hasDigit && hasSymbol) {
+      return { label: t('auth.strengthStrong'), color: 'text-green-500' };
+    }
+    if (password.length >= 10 && hasLetter && hasDigit) {
+      return { label: t('auth.strengthMedium'), color: 'text-yellow-500' };
+    }
+    return { label: t('auth.strengthWeak'), color: 'text-red-500' };
+  })();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +133,11 @@ export default function Register() {
                 onChange={(e) => setUsername(e.target.value)}
                 required
                 autoComplete="username"
+                aria-describedby="username-hint"
               />
+              <p id="username-hint" className="text-xs text-muted-foreground">
+                {t('auth.usernameHint')}
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -136,18 +155,34 @@ export default function Register() {
 
             <div className="space-y-2">
               <Label htmlFor="password">{t('auth.password')}</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-                aria-describedby="password-hint"
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                  aria-describedby="password-hint"
+                  className="pe-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
               <p id="password-hint" className="text-xs text-muted-foreground">
                 {t('auth.passwordHint')}
               </p>
+              {password && (
+                <p className={'text-xs font-medium ' + strength.color}>
+                  {t('auth.passwordStrength')}: {strength.label}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -160,6 +195,12 @@ export default function Register() {
                 required
                 autoComplete="new-password"
               />
+              {confirmPassword && confirmPassword !== password && (
+                <p className="text-xs text-destructive">{t('auth.passwordMismatch')}</p>
+              )}
+              {confirmPassword && confirmPassword === password && (
+                <p className="text-xs text-green-500">{t('auth.passwordsMatch')}</p>
+              )}
             </div>
 
             {error && (
