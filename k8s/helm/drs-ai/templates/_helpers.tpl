@@ -101,7 +101,14 @@ spec:
               value: all
             {{- end }}
             {{- with .env }}
+            {{- if kindIs "map" . }}
+            {{- range $name, $value := . }}
+            - name: {{ $name | quote }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- else }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
             {{- end }}
           {{- if .resources }}
           resources:
