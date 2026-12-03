@@ -4,6 +4,8 @@ Skill-package registry for the DRS AI platform (port **3044**), implementing the
 **SKILL.md** convention (Anthropic-style agent skills, as popularized by the
 drsai Skills Square).
 
+Requires Node.js 22+ because this service uses `tar` 8.x.
+
 A skill is a directory containing a `SKILL.md` file with YAML frontmatter plus
 optional extra files (`scripts/`, `references/`, ...):
 

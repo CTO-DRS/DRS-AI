@@ -14,6 +14,7 @@ Part of the [DRS AI](https://github.com/CTO-DRS/DRS-AI-Web) platform — an ente
 ## Technology
 
 - Language: JavaScript (Node.js, CommonJS)
+- Runtime: Node.js 20 or 22+ (`minimatch` 11 requirement)
 
 Key runtime dependencies:
 

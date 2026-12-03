@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Plugin System for DRS AI OS",
   "main": "dist/index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
@@ -20,7 +23,7 @@
     "uuid": "^11.1.1",
     "axios": "^1.6.2",
     "fs-extra": "^11.2.0",
-    "tar": "^7.5.21",
+    "tar": "^8.1.0",
     "multer": "^2.3.0"
   },
   "devDependencies": {
