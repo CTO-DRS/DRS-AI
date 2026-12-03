@@ -14,6 +14,7 @@ Part of the [DRS AI](https://github.com/CTO-DRS/DRS-AI-Web) platform — an ente
 ## Technology
 
 - Language: TypeScript (compiled with `tsc`)
+- Runtime: Node.js 22+ (`tar` 8.x requirement)
 
 Key runtime dependencies:
 

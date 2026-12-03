@@ -234,7 +234,7 @@ function skillMd(name, description, body, extra = '') {
   return `---\nname: ${name}\ndescription: ${description}\nversion: 1.0.0${extra}\n---\n\n${body}\n`;
 }
 
-function makeTarGz(files) {
+async function makeTarGz(files) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-src-'));
   for (const [rel, content] of Object.entries(files)) {
     const abs = path.join(tmp, rel);
@@ -242,7 +242,7 @@ function makeTarGz(files) {
     fs.writeFileSync(abs, content);
   }
   const out = path.join(tmp, 'out.tar.gz');
-  tar.c({ gzip: true, file: out, cwd: tmp, portable: true, sync: true }, ['./']);
+  await tar.c({ gzip: true, file: out, cwd: tmp, portable: true }, ['./']);
   const data = fs.readFileSync(out);
   fs.rmSync(tmp, { recursive: true, force: true });
   return data;
@@ -434,7 +434,7 @@ async function main() {
     check('tags list', r.status === 200 && Array.isArray(r.body?.data?.tags) && r.body.data.tags.includes('search') && r.body.data.tags.includes('code'));
 
     // --- tar.gz upload + download roundtrip ---
-    const tarBuf = makeTarGz({
+    const tarBuf = await makeTarGz({
       'code-reviewer-v2/SKILL.md': skillMd('code-reviewer-v2', 'Reviews pull requests v2', 'Deep review checklist:\n1. Types\n2. Tests'),
       'code-reviewer-v2/references/guide.md': '# Guide\nCheck types first.'
     });
@@ -448,7 +448,7 @@ async function main() {
     const dl = await fetch(`${BASE}/code-reviewer-v2/download`);
     const dlBuf = Buffer.from(await dl.arrayBuffer());
     const isGzip = dl.status === 200 && dlBuf.length > 2 && dlBuf[0] === 0x1f && dlBuf[1] === 0x8b && (dl.headers.get('content-disposition') || '').includes('.tar.gz');
-    check('download is gzip stream', isGzip);
+    check('download is gzip stream', isGzip, `status=${dl.status}; bytes=${dlBuf.length}; type=${dl.headers.get('content-type')}; disposition=${dl.headers.get('content-disposition')}; body=${dlBuf.toString('utf8')}`);
     if (isGzip) {
       const roundtrip = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-rt-'));
       fs.writeFileSync(path.join(roundtrip, 'dl.tar.gz'), dlBuf);
@@ -531,8 +531,15 @@ async function main() {
     });
     child.stderr.on('data', () => {});
     check('server restarts', await waitForHealth());
-    r = await getJson('/');
-    check('index rebuilt from disk after restart', (r.body?.data?.count || 0) >= 2, JSON.stringify(r.body?.data?.count));
+    const rebuildDeadline = Date.now() + 5000;
+    let rebuiltCount = 0;
+    while (Date.now() < rebuildDeadline) {
+      r = await getJson('/');
+      rebuiltCount = r.body?.data?.count || 0;
+      if (rebuiltCount >= 2) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    check('index rebuilt from disk after restart', rebuiltCount >= 2, JSON.stringify(rebuiltCount));
   } finally {
     await stopAll();
     await fsp.rm(dataDir, { recursive: true, force: true }).catch(() => undefined);

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import path from 'path';
 import fs from 'fs';
 import multer from 'multer';
+import { Readable } from 'stream';
 import { createGzip } from 'zlib';
 import { Pack } from 'tar';
 
@@ -164,10 +165,17 @@ router.get('/:id/download', async (req, res) => {
     res.setHeader('Content-Type', 'application/gzip');
     res.setHeader('Content-Disposition', `attachment; filename="${meta.id}.tar.gz"`);
 
-    const pack = new Pack({ cwd: skillsDir, portable: true });
-    pack.on('error', (err: Error) => {
+    const pack = new Pack({ cwd: skillsDir, fs: fs.promises, portable: true });
+    const archive = Readable.from(pack);
+    const gzip = createGzip();
+    let streamFailed = false;
+    const handleStreamError = (err: Error) => {
+      if (streamFailed) return;
+      streamFailed = true;
       logger.error(`Failed to stream archive for skill "${meta.id}"`, { error: err });
       if (!res.headersSent) {
+        res.removeHeader('Content-Disposition');
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.status(500).json({
           success: false,
           error: { code: 'ARCHIVE_FAILED', message: 'Failed to build skill archive' }
@@ -175,8 +183,10 @@ router.get('/:id/download', async (req, res) => {
       } else {
         res.end();
       }
-    });
-    pack.pipe(createGzip()).pipe(res);
+    };
+    archive.on('error', handleStreamError);
+    gzip.on('error', handleStreamError);
+    archive.pipe(gzip).pipe(res);
     pack.add(meta.id);
     pack.end();
   } catch (error) {

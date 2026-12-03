@@ -61,6 +61,16 @@ jobs:
               continue
             fi
 
+            # tar 8.x requires Node 22; keep these services in the matrix but
+            # skip only their Node 20 run while testing them on Node 22/24.
+            if [ "${{ matrix.node-version }}" = "20" ] && \
+               { [ "$service" = "./plugin-system" ] || [ "$service" = "./skills" ]; }; then
+              echo "Skipping $service on Node 20: tar 8.x requires Node 22+"
+              cd "$GITHUB_WORKSPACE"
+              echo "::endgroup::"
+              continue
+            fi
+
             # Install (hard failure: a service that cannot install is broken)
             npm install --no-audit --no-fund --loglevel=error || {
               echo "::error::npm install failed for $service"
