@@ -25,12 +25,11 @@ A new user can:
 - [x] Demo/trial experience: `DEMO_MODE=true` serves canned, clearly-marked chat answers and a demo model with no Ollama (router + /v1 API + compose/.env.example)
 - [x] Vercel demo deployment: `vercel.json` SPA build, frontend demo mode (VITE_DEMO_MODE, full UI on canned answers, no backend), GitHub Action auto-deploys main once VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID secrets exist
 - [x] First-run onboarding: shared EmptyState with guidance on Files, Prompts, Models, Projects (i18n en/ar/fr/de); Chat already had suggested prompts
-
-## In progress
-
 - [x] Fresh-deploy path audit and fixes: `.env.example` completeness, minio registry move
 - [x] First-boot model pull: router auto-pulls the default Ollama model in the background on startup (`OLLAMA_AUTO_PULL=false` to disable)
 - [x] Dependabot triage: 29 PRs resolved - uuid 14/glob 15 + node:18 images retired, express 5, helmet 8, jose 6, eslint 10, typescript 6, recharts 3, CI actions; 4 mobile majors deferred to a coordinated Expo SDK upgrade
+
+## In progress
 
 ## Next (by impact)
 
