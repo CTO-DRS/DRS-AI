@@ -137,6 +137,18 @@ export const verifyToken = async (req: Request, res: Response, next: NextFunctio
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
 
+    // A validly-signed token missing its identity claims is malformed:
+    // reject it instead of letting undefined claims reach the proxy layer.
+    if (!decoded.userId) {
+      return res.status(401).json({
+        success: false,
+        error: {
+          code: 'INVALID_TOKEN',
+          message: 'Token is missing required identity claims'
+        }
+      });
+    }
+
     // SECURITY (#8): the signature check alone made logout cosmetic — a stolen
     // access token stayed valid until expiry. The auth service writes revoked
     // tokens to `blacklist:token:<token>` (TTL = remaining validity), so check

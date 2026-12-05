@@ -294,8 +294,10 @@ services.forEach((service) => {
         proxyReq.removeHeader(h);
       });
       if (req.user) {
-        proxyReq.setHeader('X-User-ID', req.user.id);
-        proxyReq.setHeader('X-User-Role', req.user.role);
+        // Skip undefined claims: setHeader(undefined) throws inside the proxy
+        // event handler, which escapes Express and kills the whole process.
+        if (req.user.id !== undefined) proxyReq.setHeader('X-User-ID', req.user.id);
+        if (req.user.role !== undefined) proxyReq.setHeader('X-User-Role', req.user.role);
       }
       // Global express.json()/urlencoded() parsers consume the request stream
       // before the proxy runs. Without re-writing the buffered body, proxied

@@ -1,9 +1,11 @@
 // Gateway smoke tests — run with `npm test` (builds dist first).
 // Uses an unreachable Redis on purpose: the gateway must degrade, not hang.
 process.env.REDIS_URL = process.env.REDIS_URL || 'redis://127.0.0.1:6390';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'smoke-test-secret';
 
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
+const jwt = require('jsonwebtoken');
 
 const app = require('../dist/index.js').default;
 
@@ -52,6 +54,33 @@ test('unknown routes return 404, not a crash', async () => {
   await withServer(async (base) => {
     const res = await fetch(`${base}/no-such-route`);
     assert.equal(res.status, 404);
+  });
+});
+
+test('signed token missing identity claims gets 401, not a process crash', async () => {
+  await withServer(async (base) => {
+    const bad = jwt.sign({ email: 'no-claims@test.local' }, 'smoke-test-secret', { expiresIn: '5m' });
+    const res = await fetch(`${base}/api/v1/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bad}` },
+      body: JSON.stringify({ model: 'm', messages: [] }),
+    });
+    assert.equal(res.status, 401);
+    const body = await res.json();
+    assert.equal(body.error.code, 'INVALID_TOKEN');
+  });
+});
+
+test('chat without a token gets 401 UNAUTHORIZED', async () => {
+  await withServer(async (base) => {
+    const res = await fetch(`${base}/api/v1/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'm', messages: [] }),
+    });
+    assert.equal(res.status, 401);
+    const body = await res.json();
+    assert.equal(body.error.code, 'UNAUTHORIZED');
   });
 });
 
