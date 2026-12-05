@@ -43,7 +43,7 @@ DRS AI is a comprehensive, **locally-hosted AI Operating System** that runs enti
 
 ### 🎯 Why DRS AI?
 
-- 🌐 **Live demo** — [drs-ai-mrdrsvip-ps-projects.vercel.app](https://drs-ai-mrdrsvip-ps-projects.vercel.app)
+- 🌐 **Live demo** — [ai.cto-drs.com](https://ai.cto-drs.com)
 - 🏠 **100% On-Premise** — No cloud dependencies, no data leaves your network
 - 🔒 **Privacy-First** — GDPR / CCPA / Saudi NDMO compliant by design
 - 🧠 **Multi-Model** — Supports any LLM via Ollama (Llama, Qwen, Mistral, etc.)
