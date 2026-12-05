@@ -18,19 +18,22 @@ A new user can:
 - [x] Registration screen and runtime server address (ServerGate)
 - [x] Internal service ports bound to localhost; high/critical security findings closed
 - [x] MinIO image moved to quay.io (Docker Hub repo retired; fresh pulls failed)
+- [x] Frontend lint at 0 errors (eslint config documents intentional overrides for shadcn/ui and contexts)
+- [x] Backend envelope fixes on all pages (`response.data?.data ?? response.data`); Analytics, AdminDashboard, Files, Voice STT no longer render empty
+- [x] Models page: model management UI with pull progress, wired to router auto-pull
+- [x] npm audit cleared on frontend (react-router-dom v7, uuid override)
 
 ## In progress
 
 - [x] Fresh-deploy path audit and fixes: `.env.example` completeness, minio registry move
 - [x] First-boot model pull: router auto-pulls the default Ollama model in the background on startup (`OLLAMA_AUTO_PULL=false` to disable)
+- [ ] Dependabot triage: 29 open PRs (uuid/glob security groups, express 5, helmet 8, jose 6, eslint 10, mobile majors); verify each locally before merge
 
 ## Next (by impact)
 
 - [ ] End-to-end chat verification on a real deployment (codespace or user machine): register, login, send message, streamed reply, reload persistence
-- [ ] Frontend lint cleanup (42 errors, mostly `no-explicit-any` and unused vars)
-- [ ] First-run onboarding: surface model-pull progress in the UI, empty-state guidance per page
+- [ ] First-run onboarding: empty-state guidance per page
 - [ ] Demo/trial experience: optional read-only demo mode so visitors can try the UI without a local model
-- [ ] Dependency security: clear remaining Dependabot alerts (2 moderate on default branch)
 
 ## Later
 
