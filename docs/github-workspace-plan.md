@@ -61,6 +61,28 @@ Plan (extends, does not replace, the existing layer):
   free-tier chat call succeeds with a real key; unverified providers are
   labelled as such in the docs.
 
+## One integrated flow (workspace + models)
+
+The two layers are one experience, not two features:
+
+1. User signs in with GitHub (G1). That one session carries both identities:
+   the DRS user and their GitHub token (server side only).
+2. In the Workspace page the user picks a repo + branch (G2) and picks a model
+   from the single picker: local Ollama or any enabled cloud provider (P1).
+3. The agent panel (G4) sends the conversation to the router with the chosen
+   `provider/model`. The router resolves the user's own key (BYOK) or local
+   Ollama. The model gets tools executed by the workspace service with the
+   user's GitHub token: `list_files`, `read_file`, `search`, `propose_edit`.
+4. `propose_edit` never writes. It produces a diff shown in the UI.
+5. On approval, the workspace service commits the approved files to a
+   `drs-ai/<slug>` branch and opens a PR (G3 write path). Default-branch push
+   needs a separate explicit confirmation.
+
+Boundaries that keep it safe: the model never sees any key or token; tools
+run server side scoped to the signed-in user and the selected repo; every tool
+call and commit is audit-logged; provider failure falls back to the user's
+chosen alternative, never silently to another account's key.
+
 ## Phases (each ends with verification evidence)
 
 1. **G1 Sign-in**: auth service routes, `github_accounts` model, encryption
@@ -70,8 +92,10 @@ Plan (extends, does not replace, the existing layer):
 2. **G2 Read workspace**: service + gateway route + Workspace page (repo list,
    branch picker, file tree, file viewer).
 3. **G3 Write path**: editor, diff view, branch + commit + PR.
-4. **G4 AI agent**: chat panel with tools (read_file, search, propose_edit)
-   using the router; edits are proposals, never auto-applied.
+4. **G4 AI agent**: the integration point above: agent panel on the repo,
+   model from the unified picker, tool loop through the router, diffs,
+   approve -> branch + PR. Verified with a mock model first, then a real
+   free-tier model once keys exist.
 5. **P1 Providers**: per-user encrypted registry, gateway route, merged model
    picker, settings UI, presets (OpenRouter, Gemini, Groq, Cerebras,
    Mistral). Runs in parallel with G2/G3; each provider verified live.
