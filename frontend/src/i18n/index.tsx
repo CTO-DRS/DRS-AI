@@ -1802,6 +1802,14 @@ function getInitialLang(): Lang {
   } catch {
     /* localStorage unavailable */
   }
+  // First visit: follow the browser language when we support it, so e.g.
+  // Arabic users land in Arabic by default.
+  try {
+    const nav = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (isLang(nav)) return nav;
+  } catch {
+    /* navigator unavailable */
+  }
   return 'en';
 }
 

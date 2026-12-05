@@ -12,7 +12,7 @@ import {
   Download,
   Mic,
   RefreshCw,
-  Search, MessageSquare } from 'lucide-react';
+  Search, MessageSquare, Lightbulb, Code2, FileText, Compass, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -168,7 +168,12 @@ export default function Chat() {
 
   useEffect(() => () => stopRecording(), [stopRecording]);
 
-  const suggestions = [t('chat.sugg1'), t('chat.sugg2'), t('chat.sugg3'), t('chat.sugg4')];
+  const suggestions = [
+    { text: t('chat.sugg1'), icon: Lightbulb },
+    { text: t('chat.sugg2'), icon: Code2 },
+    { text: t('chat.sugg3'), icon: FileText },
+    { text: t('chat.sugg4'), icon: Compass }
+  ];
   const filteredConversations = conversations.filter((conv) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -269,7 +274,7 @@ export default function Chat() {
         <ScrollArea className="flex-1 p-2 md:p-4">
           <div className="space-y-4 max-w-3xl mx-auto">
             {messages.length === 0 && (
-              <div className="text-center py-12">
+              <div className="relative text-center py-16 overflow-hidden rounded-3xl">
                 {availableModels.length === 0 && (
                   <div className="mb-6 mx-auto max-w-sm rounded-lg border border-border bg-card p-4 text-sm">
                     {Object.keys(pulling).length > 0 ? (
@@ -295,20 +300,43 @@ export default function Chat() {
                     )}
                   </div>
                 )}
-                <Bot className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-                <h3 className="text-lg font-medium">{t('chat.emptyTitle')}</h3>
-                <p className="text-muted-foreground mt-2">
+                {/* Signature "living core": spark in a gradient orb with
+                    orbiting rings, over a soft aurora backdrop */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+                  <div className="absolute -top-24 start-1/4 w-72 h-72 rounded-full bg-violet-600/20 blur-3xl" style={{ animation: 'drs-aurora 14s ease-in-out infinite' }} />
+                  <div className="absolute -bottom-24 end-1/4 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl" style={{ animation: 'drs-aurora 18s ease-in-out infinite reverse' }} />
+                </div>
+                <div className="relative mb-8 drs-fade-up" style={{ animationDelay: '0.05s' }}>
+                  <div className="absolute inset-0 -m-8 rounded-full border border-violet-500/20" style={{ animation: 'drs-spin-slow 24s linear infinite' }}>
+                    <span className="absolute -top-1 start-1/2 w-2 h-2 -translate-x-1/2 rounded-full bg-violet-400 shadow-[0_0_12px_2px_rgba(139,92,246,0.8)]" />
+                  </div>
+                  <div className="absolute inset-0 -m-4 rounded-full border border-cyan-400/20" style={{ animation: 'drs-spin-slow-rev 16s linear infinite' }}>
+                    <span className="absolute -top-0.5 start-1/2 w-1.5 h-1.5 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_10px_2px_rgba(34,211,238,0.8)]" />
+                  </div>
+                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-400 p-[1px] shadow-[0_0_50px_-8px_rgba(139,92,246,0.7)]" style={{ animation: 'drs-float 6s ease-in-out infinite' }}>
+                    <div className="w-full h-full rounded-3xl bg-background/80 backdrop-blur flex items-center justify-center">
+                      <Sparkles className="w-9 h-9 text-violet-300" />
+                    </div>
+                  </div>
+                </div>
+                <h3 className="relative text-2xl sm:text-3xl font-bold bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent drs-fade-up" style={{ animationDelay: '0.15s' }}>
+                  {t('chat.emptyTitle')}
+                </h3>
+                <p className="relative text-muted-foreground mt-3 max-w-md drs-fade-up" style={{ animationDelay: '0.25s' }}>
                   {t('chat.emptySubtitle')}
                 </p>
                 {/* Suggested prompts */}
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                <div className="relative mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl drs-fade-up" style={{ animationDelay: '0.35s' }}>
                   {suggestions.map((s) => (
                     <button
-                      key={s}
-                      onClick={() => setInput(s)}
-                      className="text-sm px-3 py-2 rounded-full border border-border bg-card hover:bg-accent hover:text-accent-foreground transition-colors"
+                      key={s.text}
+                      onClick={() => setInput(s.text)}
+                      className="group flex items-center gap-3 text-start text-sm px-4 py-3 rounded-2xl border border-border/70 bg-card/50 backdrop-blur-sm hover:border-violet-400/50 hover:bg-card/80 hover:-translate-y-0.5 transition-all duration-200"
                     >
-                      {s}
+                      <span className="flex-shrink-0 w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600/25 to-cyan-500/25 border border-violet-500/20 flex items-center justify-center group-hover:from-violet-600/40 group-hover:to-cyan-500/40 transition-colors">
+                        <s.icon className="w-4 h-4 text-violet-300" />
+                      </span>
+                      <span className="leading-snug">{s.text}</span>
                     </button>
                   ))}
                 </div>

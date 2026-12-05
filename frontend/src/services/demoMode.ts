@@ -61,6 +61,34 @@ export function demoAdapter(config: InternalAxiosRequestConfig): Promise<AxiosRe
   if (url.startsWith('/auth/github/exchange') || url.startsWith('/auth/firebase')) return Promise.resolve(ok(config, { user: demoUser, tokens: demoTokens }));
   if (url.startsWith('/auth/refresh')) return Promise.resolve(ok(config, { tokens: demoTokens }));
   if (url.startsWith('/auth/me')) return Promise.resolve(ok(config, { user: demoUser }));
+
+  // GitHub workspace, answered with a canned demo repository so the workspace
+  // page works in the static demo.
+  const demoTree = [
+    { path: 'README.md', type: 'blob', sha: 'demo', size: 220 },
+    { path: 'src', type: 'tree', sha: 'demo' },
+    { path: 'src/index.ts', type: 'blob', sha: 'demo', size: 340 },
+    { path: 'src/app.ts', type: 'blob', sha: 'demo', size: 180 }
+  ];
+  const demoFile = (path: string) => ({
+    path,
+    content: typeof window !== 'undefined'
+      ? window.btoa(`// ${path} (demo content)\n// In a connected deployment this file comes from the linked GitHub account.\nexport const demo = true;\n`)
+      : '',
+    sha: 'demo', size: 120, encoding: 'base64'
+  });
+  if (url.endsWith('/workspace/repos')) return Promise.resolve(ok(config, { repos: [{ id: 1, name: 'demo-app', fullName: 'octodemo/demo-app', private: false, defaultBranch: 'main', description: 'Demo repository (demo mode - connect GitHub for your real repos)', language: 'TypeScript', updatedAt: new Date().toISOString() }] }));
+  if (url.includes('/workspace/repos/') && url.endsWith('/branches')) return Promise.resolve(ok(config, { branches: [{ name: 'main', sha: 'demo', protected: true }] }));
+  if (url.includes('/workspace/repos/') && url.endsWith('/pulls')) return Promise.resolve(ok(config, { pullRequest: { number: 1, url: 'https://github.com/octodemo/demo-app/pull/1', title: body.title || 'Demo pull request' } }));
+  if (url.includes('/workspace/repos/') && url.includes('/contents')) {
+    if (config.method === 'put') return Promise.resolve(ok(config, { commit: { sha: 'demo', message: body.message || 'demo commit' }, path: body.path }));
+    const filePath = (config.params && config.params.path) as string | undefined;
+    const isDir = !filePath || filePath === '' || filePath.endsWith('/') || demoTree.some((e) => e.path.startsWith(`${filePath}/`));
+    if (!isDir && filePath) return Promise.resolve(ok(config, demoFile(filePath)));
+    const depth = filePath ? filePath.split('/').filter(Boolean).length : 0;
+    return Promise.resolve(ok(config, { entries: demoTree.filter((e) => e.path.split('/').length - 1 === depth && (!filePath || e.path.startsWith(filePath))) }));
+  }
+  if (url.includes('/workspace/repos/') && config.method === 'post' && url.endsWith('/branches')) return Promise.resolve(ok(config, { branch: { name: body.name || 'drs-ai/demo', sha: 'demo' } }));
   if (url.startsWith('/models/pull') || (url.startsWith('/models/') && config.method === 'delete')) return Promise.resolve(ok(config, {}));
   if (url.startsWith('/models')) return Promise.resolve(ok(config, { models: [demoModel], pulling: {}, demo: true }));
   if (url.startsWith('/chat')) return Promise.resolve(ok(config, { model: body.model || 'demo-assistant', message: { role: 'assistant', content: demoAnswer(body.messages || []) }, done: true }));
