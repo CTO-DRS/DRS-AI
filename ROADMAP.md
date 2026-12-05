@@ -22,6 +22,9 @@ A new user can:
 - [x] Backend envelope fixes on all pages (`response.data?.data ?? response.data`); Analytics, AdminDashboard, Files, Voice STT no longer render empty
 - [x] Models page: model management UI with pull progress, wired to router auto-pull
 - [x] npm audit cleared on frontend (react-router-dom v7, uuid override)
+- [x] Demo/trial experience: `DEMO_MODE=true` serves canned, clearly-marked chat answers and a demo model with no Ollama (router + /v1 API + compose/.env.example)
+- [x] Vercel demo deployment: `vercel.json` SPA build, frontend demo mode (VITE_DEMO_MODE, full UI on canned answers, no backend), GitHub Action auto-deploys main once VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID secrets exist
+- [x] First-run onboarding: shared EmptyState with guidance on Files, Prompts, Models, Projects (i18n en/ar/fr/de); Chat already had suggested prompts
 
 ## In progress
 
