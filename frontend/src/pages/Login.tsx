@@ -5,16 +5,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
-import { authService, getApiUrl } from '@/services/api';
 import { useT } from '@/i18n';
 import { Sparkles, Loader2, Eye, EyeOff } from 'lucide-react';
-import { GithubIcon } from '@/components/icons/github';
-import { GoogleIcon } from '@/components/icons/google';
-import { signInWithFirebaseGoogle } from '@/services/firebaseAuth';
+import { SocialSignIn } from '@/components/SocialSignIn';
 
 export default function Login() {
   const navigate = useNavigate();
-  const { login, loginWithFirebase, isAuthenticated } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,8 +20,6 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [githubEnabled, setGithubEnabled] = useState(false);
-  const [firebaseEnabled, setFirebaseEnabled] = useState(false);
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
@@ -33,35 +28,9 @@ export default function Login() {
     if (githubError) {
       setError(t(githubError === 'ACCESS_DENIED' ? 'auth.githubAccessDenied' : 'auth.githubSignInFailed'));
     }
-    authService.githubConfig()
-      .then((r) => setGithubEnabled(!!r.data?.data?.enabled))
-      .catch(() => setGithubEnabled(false));
-    authService.firebaseConfig()
-      .then((r) => setFirebaseEnabled(!!r.data?.data?.enabled))
-      .catch(() => setFirebaseEnabled(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleGithubLogin = () => {
-    // Full-page redirect: the gateway starts the OAuth dance with GitHub.
-    window.location.href = `${getApiUrl()}/auth/github/login`;
-  };
-
-  const handleGoogleLogin = async () => {
-    setError('');
-    setIsLoading(true);
-    try {
-      // Popup sign-in with Firebase; the ID token goes to the server, which
-      // verifies it with firebase-admin and issues DRS tokens.
-      const idToken = await signInWithFirebaseGoogle();
-      await loginWithFirebase(idToken);
-      navigate('/chat');
-    } catch {
-      setError(t('auth.firebaseSignInFailed'));
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   if (isAuthenticated) {
     navigate('/');
@@ -173,33 +142,7 @@ export default function Login() {
               )}
             </Button>
 
-            {(githubEnabled || firebaseEnabled) && (
-              <>
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">
-                      {t('auth.orContinueWith')}
-                    </span>
-                  </div>
-                </div>
-
-                {githubEnabled && (
-                  <Button type="button" variant="outline" className="w-full" onClick={handleGithubLogin}>
-                    <GithubIcon className="w-4 h-4 me-2" />
-                    {t('auth.continueWithGithub')}
-                  </Button>
-                )}
-                {firebaseEnabled && (
-                  <Button type="button" variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={isLoading}>
-                    <GoogleIcon className="w-4 h-4 me-2" />
-                    {t('auth.continueWithGoogle')}
-                  </Button>
-                )}
-              </>
-            )}
+            <SocialSignIn onError={setError} />
 
             <p className="text-sm text-center text-muted-foreground">
               {t('auth.noAccount')}{' '}

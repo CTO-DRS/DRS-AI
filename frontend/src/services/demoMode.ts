@@ -57,6 +57,8 @@ export function demoAdapter(config: InternalAxiosRequestConfig): Promise<AxiosRe
   })();
 
   if (url.startsWith('/auth/login') || url.startsWith('/auth/register')) return Promise.resolve(ok(config, { user: demoUser, tokens: demoTokens }));
+  if (url.startsWith('/auth/github/config') || url.startsWith('/auth/firebase/config')) return Promise.resolve(ok(config, { enabled: true }));
+  if (url.startsWith('/auth/github/exchange') || url.startsWith('/auth/firebase')) return Promise.resolve(ok(config, { user: demoUser, tokens: demoTokens }));
   if (url.startsWith('/auth/refresh')) return Promise.resolve(ok(config, { tokens: demoTokens }));
   if (url.startsWith('/auth/me')) return Promise.resolve(ok(config, { user: demoUser }));
   if (url.startsWith('/models/pull') || (url.startsWith('/models/') && config.method === 'delete')) return Promise.resolve(ok(config, {}));

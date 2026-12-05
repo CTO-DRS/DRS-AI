@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '@/contexts/AuthContext';
 import { useT } from '@/i18n';
 import { Sparkles, Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { SocialSignIn } from '@/components/SocialSignIn';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -227,6 +228,8 @@ export default function Register() {
               </Link>
             </p>
           </form>
+
+          <SocialSignIn onError={setError} />
         </CardContent>
       </Card>
     </div>
