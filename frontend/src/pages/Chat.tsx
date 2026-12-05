@@ -12,7 +12,9 @@ import {
   Download,
   Mic,
   RefreshCw,
-  Search, MessageSquare, Lightbulb, Code2, FileText, Compass, Sparkles } from 'lucide-react';
+  Search, MessageSquare, Code2, FileText, Cpu, BarChart3, ChevronRight, Zap } from 'lucide-react';
+import { RobotMascot } from '@/components/RobotMascot';
+import { FolderOpen, Image as ImageIcon, Play, Wrench, Globe, BookOpen, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -168,11 +170,25 @@ export default function Chat() {
 
   useEffect(() => () => stopRecording(), [stopRecording]);
 
+  const chips = [
+    { label: t('chat.catCoding'), icon: Code2 },
+    { label: t('chat.catProjects'), icon: FolderOpen },
+    { label: t('chat.catWriting'), icon: FileText },
+    { label: t('chat.catImages'), icon: ImageIcon },
+    { label: t('chat.catVideo'), icon: Play },
+    { label: t('chat.catTools'), icon: Wrench }
+  ];
+  const chatTools = [
+    { label: t('chat.toolFiles'), icon: FolderOpen, to: '/files' },
+    { label: t('chat.toolCode'), icon: Code2, to: '/agents' },
+    { label: t('chat.toolWeb'), icon: Globe, to: '/knowledge' },
+    { label: t('chat.toolKnowledge'), icon: BookOpen, to: '/knowledge' }
+  ];
   const suggestions = [
-    { text: t('chat.sugg1'), icon: Lightbulb },
-    { text: t('chat.sugg2'), icon: Code2 },
-    { text: t('chat.sugg3'), icon: FileText },
-    { text: t('chat.sugg4'), icon: Compass }
+    { text: t('chat.sugg1'), sub: t('chat.sugg1Sub'), icon: Cpu, chip: 'from-violet-500/30 to-fuchsia-500/20 text-violet-300' },
+    { text: t('chat.sugg2'), sub: t('chat.sugg2Sub'), icon: Code2, chip: 'from-cyan-500/30 to-sky-500/20 text-cyan-300' },
+    { text: t('chat.sugg3'), sub: t('chat.sugg3Sub'), icon: FileText, chip: 'from-fuchsia-500/30 to-violet-500/20 text-fuchsia-300' },
+    { text: t('chat.sugg4'), sub: t('chat.sugg4Sub'), icon: BarChart3, chip: 'from-teal-500/30 to-cyan-500/20 text-teal-300' }
   ];
   const filteredConversations = conversations.filter((conv) => {
     const q = search.trim().toLowerCase();
@@ -306,40 +322,70 @@ export default function Chat() {
                   <div className="absolute -top-24 start-1/4 w-72 h-72 rounded-full bg-violet-600/20 blur-3xl" style={{ animation: 'drs-aurora 14s ease-in-out infinite' }} />
                   <div className="absolute -bottom-24 end-1/4 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl" style={{ animation: 'drs-aurora 18s ease-in-out infinite reverse' }} />
                 </div>
-                <div className="relative mb-8 drs-fade-up" style={{ animationDelay: '0.05s' }}>
-                  <div className="absolute inset-0 -m-8 rounded-full border border-violet-500/20" style={{ animation: 'drs-spin-slow 24s linear infinite' }}>
-                    <span className="absolute -top-1 start-1/2 w-2 h-2 -translate-x-1/2 rounded-full bg-violet-400 shadow-[0_0_12px_2px_rgba(139,92,246,0.8)]" />
-                  </div>
-                  <div className="absolute inset-0 -m-4 rounded-full border border-cyan-400/20" style={{ animation: 'drs-spin-slow-rev 16s linear infinite' }}>
-                    <span className="absolute -top-0.5 start-1/2 w-1.5 h-1.5 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_10px_2px_rgba(34,211,238,0.8)]" />
-                  </div>
-                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-400 p-[1px] shadow-[0_0_50px_-8px_rgba(139,92,246,0.7)]" style={{ animation: 'drs-float 6s ease-in-out infinite' }}>
-                    <div className="w-full h-full rounded-3xl bg-background/80 backdrop-blur flex items-center justify-center">
-                      <Sparkles className="w-9 h-9 text-violet-300" />
-                    </div>
+                <div className="relative flex flex-col sm:flex-row items-center gap-2 sm:gap-8 mb-6 drs-fade-up" style={{ animationDelay: '0.05s' }}>
+                  <RobotMascot className="w-36 h-32 sm:w-48 sm:h-44 shrink-0" />
+                  <div className="text-center sm:text-start">
+                    <h3 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
+                      {t('chat.emptyWelcome')} 👋
+                    </h3>
+                    <p className="text-muted-foreground mt-2 max-w-md">
+                      {t('chat.emptySubtitle2')}
+                    </p>
                   </div>
                 </div>
-                <h3 className="relative text-2xl sm:text-3xl font-bold bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent drs-fade-up" style={{ animationDelay: '0.15s' }}>
-                  {t('chat.emptyTitle')}
-                </h3>
-                <p className="relative text-muted-foreground mt-3 max-w-md drs-fade-up" style={{ animationDelay: '0.25s' }}>
-                  {t('chat.emptySubtitle')}
+                {/* Category chips */}
+                <div className="relative flex flex-wrap justify-center gap-2 mb-6 drs-fade-up" style={{ animationDelay: '0.15s' }}>
+                  {chips.map((c, i) => (
+                    <button
+                      key={c.label}
+                      onClick={() => setInput(suggestions[i % suggestions.length].text)}
+                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 ${i === 0 ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200' : 'border-violet-500/25 bg-violet-950/30 text-muted-foreground hover:border-violet-400/50 hover:text-foreground'}`}
+                    >
+                      <c.icon className="w-3.5 h-3.5" />
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+                {/* Quick start */}
+                <p className="relative w-full max-w-xl text-start text-sm font-semibold mb-2 flex items-center gap-1.5 drs-fade-up" style={{ animationDelay: '0.18s' }}>
+                  <Zap className="w-4 h-4 text-violet-300" /> {t('chat.quickStart')}
                 </p>
-                {/* Suggested prompts */}
-                <div className="relative mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl drs-fade-up" style={{ animationDelay: '0.35s' }}>
+                <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl drs-fade-up" style={{ animationDelay: '0.2s' }}>
                   {suggestions.map((s) => (
                     <button
                       key={s.text}
                       onClick={() => setInput(s.text)}
-                      className="group flex items-center gap-3 text-start text-sm px-4 py-3 rounded-2xl border border-border/70 bg-card/50 backdrop-blur-sm hover:border-violet-400/50 hover:bg-card/80 hover:-translate-y-0.5 transition-all duration-200"
+                      className="group flex items-center gap-3 text-start px-4 py-3 rounded-2xl border border-violet-500/25 bg-gradient-to-r from-violet-950/40 to-cyan-950/30 backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(139,92,246,0.25),0_0_24px_-12px_rgba(34,211,238,0.5)] hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all duration-200"
                     >
-                      <span className="flex-shrink-0 w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600/25 to-cyan-500/25 border border-violet-500/20 flex items-center justify-center group-hover:from-violet-600/40 group-hover:to-cyan-500/40 transition-colors">
-                        <s.icon className="w-4 h-4 text-violet-300" />
+                      <span className={`w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br ${s.chip} flex items-center justify-center`}>
+                        <s.icon className="w-5 h-5" />
                       </span>
-                      <span className="leading-snug">{s.text}</span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-semibold truncate">{s.text}</span>
+                        <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-cyan-300 transition-colors rtl:rotate-180" />
                     </button>
                   ))}
                 </div>
+                {/* Smart tools strip */}
+                <div className="relative mt-6 w-full max-w-xl rounded-2xl border border-violet-500/25 bg-violet-950/20 backdrop-blur-sm px-4 py-3 drs-fade-up" style={{ animationDelay: '0.28s' }}>
+                  <p className="text-sm font-semibold mb-2.5 flex items-center justify-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-violet-300" /> {t('chat.toolsTitle')}
+                  </p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {chatTools.map((tool) => (
+                      <Link key={tool.label} to={tool.to} className="flex flex-col items-center gap-1.5 py-2 rounded-xl hover:bg-violet-500/10 transition-colors">
+                        <tool.icon className="w-5 h-5 text-cyan-300" />
+                        <span className="text-[11px] text-muted-foreground text-center leading-tight">{tool.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <p className="relative mt-4 flex items-center gap-1.5 text-xs text-muted-foreground drs-fade-up" style={{ animationDelay: '0.3s' }}>
+                  <Zap className="w-3.5 h-3.5 text-violet-300" />
+                  {t('chat.poweredBy')}
+                </p>
               </div>
             )}
 

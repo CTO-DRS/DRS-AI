@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import MobileNav from './MobileNav';
 import Header from './Header';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLiveEvents } from '@/hooks/useLiveEvents';
@@ -25,9 +26,10 @@ export default function Layout() {
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header onMenu={() => setMenuOpen(true)} />
-        <main className="flex-1 overflow-auto p-3 md:p-6">
+        <main className="flex-1 overflow-auto p-3 md:p-6 pb-20 md:pb-6">
           <Outlet />
         </main>
+        <MobileNav onMenu={() => setMenuOpen(true)} />
       </div>
     </div>
   );

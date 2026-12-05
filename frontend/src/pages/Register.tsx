@@ -6,8 +6,9 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { useT } from '@/i18n';
-import { Sparkles, Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { SocialSignIn } from '@/components/SocialSignIn';
+import { RobotMascot } from '@/components/RobotMascot';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -90,7 +91,7 @@ export default function Register() {
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center">
-              <Sparkles className="w-8 h-8 text-white" />
+              <RobotMascot className="w-16 h-14" />
             </div>
           </div>
           <CardTitle className="text-2xl flex items-center justify-center gap-2">
