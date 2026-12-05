@@ -10,7 +10,7 @@ router.get('/', async (req, res) => {
     const models = await ollamaService.listModels();
     res.json({
       success: true,
-      data: { models }
+      data: { models, pulling: ollamaService.getPullStates() }
     });
   } catch (error: any) {
     // Ollama unreachable (e.g. not deployed in this environment) — degrade

@@ -47,6 +47,8 @@ export const authService = {
 
 export const chatService = {
   getModels: () => api.get('/models'),
+  pullModel: (name: string) => api.post('/models/pull', { name }),
+  deleteModel: (name: string) => api.delete(`/models/${encodeURIComponent(name)}`),
   getConversations: () => api.get('/memory/conversations'),
   getConversation: (id: string) => api.get(`/memory/conversations/${id}`),
   createConversation: () => api.post('/memory/conversations', {}),

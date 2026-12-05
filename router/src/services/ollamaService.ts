@@ -135,11 +135,49 @@ export class OllamaService {
     }
   }
 
+  // In-progress pulls, tracked so the UI can show live progress.
+  private pullStates = new Map<string, { status: string; completed?: number; total?: number }>();
+
+  getPullStates(): Record<string, { status: string; completed?: number; total?: number }> {
+    return Object.fromEntries(this.pullStates);
+  }
+
   async pullModel(modelName: string): Promise<void> {
+    this.pullStates.set(modelName, { status: 'starting' });
     try {
-      await this.client.post('/api/pull', { name: modelName, stream: false });
+      const response = await this.client.post(
+        '/api/pull',
+        { name: modelName },
+        { responseType: 'stream', timeout: 0 }
+      );
+      await new Promise<void>((resolve, reject) => {
+        let buf = '';
+        response.data.on('data', (chunk: Buffer) => {
+          buf += chunk.toString();
+          let idx: number;
+          while ((idx = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, idx).trim();
+            buf = buf.slice(idx + 1);
+            if (!line) continue;
+            try {
+              const p = JSON.parse(line) as { status?: string; completed?: number; total?: number; error?: string };
+              if (p.error) {
+                reject(new Error(p.error));
+                return;
+              }
+              this.pullStates.set(modelName, { status: p.status || 'pulling', completed: p.completed, total: p.total });
+            } catch {
+              // partial JSON line - wait for the rest
+            }
+          }
+        });
+        response.data.on('end', () => resolve());
+        response.data.on('error', reject);
+      });
+      this.pullStates.delete(modelName);
       logger.info(`Model ${modelName} pulled successfully`);
     } catch (error) {
+      this.pullStates.delete(modelName);
       logger.error(`Failed to pull model ${modelName}:`, error);
       throw new Error(`Failed to pull model ${modelName}`);
     }
