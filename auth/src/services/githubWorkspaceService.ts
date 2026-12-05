@@ -162,6 +162,138 @@ class GithubWorkspaceService {
       truncated
     };
   }
+  private async ghWrite<T>(token: string, method: string, path: string, body?: unknown): Promise<T> {
+    const res = await fetch(`${apiBase()}${path}`, {
+      method,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'DRS-AI',
+        Authorization: `Bearer ${token}`,
+        'content-type': 'application/json'
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (res.status === 404) throw new GithubWorkspaceError('NOT_FOUND', 'Not found on GitHub (no access?)', 404);
+    if (res.status === 403 || res.status === 429) {
+      throw new GithubWorkspaceError('RATE_LIMITED', 'GitHub rate limit reached, try again shortly', 429);
+    }
+    if (res.status === 422) throw new GithubWorkspaceError('UNPROCESSABLE', 'GitHub rejected the request (already exists?)', 422);
+    if (!res.ok) throw new GithubWorkspaceError('GITHUB_API_ERROR', `GitHub responded ${res.status}`, 502);
+    return (await res.json()) as T;
+  }
+
+  private assertWorkspaceBranch(branch: string) {
+    if (!/^drs-ai\/[a-z0-9][a-z0-9-]{0,60}$/.test(branch)) {
+      throw new GithubWorkspaceError(
+        'BRANCH_NOT_ALLOWED',
+        'Writes are only allowed on drs-ai/<slug> branches; open a PR to merge into your own branches',
+        400
+      );
+    }
+  }
+
+  static slugify(input: string): string {
+    const slug = input
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+    return slug || 'change';
+  }
+
+  async createWorkspaceBranch(
+    userId: string,
+    owner: string,
+    repo: string,
+    slug: string,
+    fromBranch?: string
+  ): Promise<{ branch: string; sha: string; created: boolean }> {
+    const token = await this.tokenFor(userId);
+    const branch = `drs-ai/${GithubWorkspaceService.slugify(slug)}`;
+    const repoPath = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    let base = fromBranch;
+    if (!base) {
+      const info = await this.ghJson<Record<string, unknown>>(token, repoPath);
+      base = (info.default_branch as string) || 'main';
+    }
+    const ref = await this.ghJson<Record<string, unknown>>(
+      token,
+      `${repoPath}/git/ref/heads/${encodeURIComponent(base)}`
+    );
+    const sha = ((ref.object as Record<string, unknown>)?.sha as string) || '';
+    try {
+      await this.ghWrite(token, 'POST', `${repoPath}/git/refs`, { ref: `refs/heads/${branch}`, sha });
+      return { branch, sha, created: true };
+    } catch (error) {
+      if (error instanceof GithubWorkspaceError && error.code === 'UNPROCESSABLE') {
+        return { branch, sha, created: false };
+      }
+      throw error;
+    }
+  }
+
+  async upsertFile(
+    userId: string,
+    owner: string,
+    repo: string,
+    branch: string,
+    path: string,
+    content: string,
+    message: string
+  ): Promise<{ path: string; branch: string; commitSha: string }> {
+    this.assertWorkspaceBranch(branch);
+    if (!path || path.startsWith('/') || path.includes('..')) {
+      throw new GithubWorkspaceError('BAD_PATH', 'Invalid file path', 400);
+    }
+    const token = await this.tokenFor(userId);
+    const repoPath = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const encPath = path.split('/').map(encodeURIComponent).join('/');
+    let sha: string | undefined;
+    try {
+      const existing = await this.ghJson<Record<string, unknown>>(
+        token,
+        `${repoPath}/contents/${encPath}?ref=${encodeURIComponent(branch)}`
+      );
+      sha = (existing.sha as string) || undefined;
+    } catch (error) {
+      if (!(error instanceof GithubWorkspaceError && error.code === 'NOT_FOUND')) throw error;
+    }
+    const result = await this.ghWrite<Record<string, unknown>>(token, 'PUT', `${repoPath}/contents/${encPath}`, {
+      message,
+      content: Buffer.from(content, 'utf8').toString('base64'),
+      branch,
+      ...(sha ? { sha } : {})
+    });
+    return { path, branch, commitSha: ((result.commit as Record<string, unknown>)?.sha as string) || '' };
+  }
+
+  async createPullRequest(
+    userId: string,
+    owner: string,
+    repo: string,
+    head: string,
+    base: string,
+    title: string,
+    body?: string
+  ): Promise<{ number: number; url: string; head: string; base: string }> {
+    this.assertWorkspaceBranch(head);
+    if (!title.trim()) throw new GithubWorkspaceError('BAD_TITLE', 'Pull request title is required', 400);
+    const token = await this.tokenFor(userId);
+    const repoPath = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const pr = await this.ghWrite<Record<string, unknown>>(token, 'POST', `${repoPath}/pulls`, {
+      title: title.trim(),
+      body: body || '',
+      head,
+      base
+    });
+    return {
+      number: pr.number as number,
+      url: pr.html_url as string,
+      head,
+      base
+    };
+  }
 }
 
 export default new GithubWorkspaceService();

@@ -54,4 +54,71 @@ router.get('/workspace/repos/:owner/:repo/contents', async (req: AuthedRequest, 
   }
 });
 
+router.post('/workspace/repos/:owner/:repo/branches', async (req: AuthedRequest, res: Response) => {
+  try {
+    const { slug, fromBranch } = req.body || {};
+    if (!slug || typeof slug !== 'string') {
+      return res.status(400).json({ success: false, error: { code: 'BAD_SLUG', message: 'slug is required' } });
+    }
+    const result = await githubWorkspace.createWorkspaceBranch(
+      req.userId!,
+      req.params.owner,
+      req.params.repo,
+      slug,
+      typeof fromBranch === 'string' && fromBranch ? fromBranch : undefined
+    );
+    res.status(result.created ? 201 : 200).json({ success: true, data: result });
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
+router.put('/workspace/repos/:owner/:repo/contents', async (req: AuthedRequest, res: Response) => {
+  try {
+    const { path, content, message, branch } = req.body || {};
+    if (!path || typeof content !== 'string' || !message || !branch) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'BAD_REQUEST', message: 'path, content, message and branch are required' }
+      });
+    }
+    const result = await githubWorkspace.upsertFile(
+      req.userId!,
+      req.params.owner,
+      req.params.repo,
+      branch,
+      path,
+      content,
+      message
+    );
+    res.json({ success: true, data: result });
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
+router.post('/workspace/repos/:owner/:repo/pulls', async (req: AuthedRequest, res: Response) => {
+  try {
+    const { title, body, head, base } = req.body || {};
+    if (!title || !head || !base) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'BAD_REQUEST', message: 'title, head and base are required' }
+      });
+    }
+    const pr = await githubWorkspace.createPullRequest(
+      req.userId!,
+      req.params.owner,
+      req.params.repo,
+      head,
+      base,
+      title,
+      typeof body === 'string' ? body : undefined
+    );
+    res.status(201).json({ success: true, data: { pullRequest: pr } });
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
 export default router;
