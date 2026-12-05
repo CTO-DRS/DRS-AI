@@ -32,6 +32,9 @@ api.interceptors.response.use(
   }
 );
 
+// Helper: unwrap the standard {success, data} envelope
+export const unwrap = (response: any) => response.data?.data ?? response.data;
+
 export const authService = {
   login: (email: string, password: string, twoFactorCode?: string) =>
     api.post('/auth/login', { email, password, twoFactorCode }),

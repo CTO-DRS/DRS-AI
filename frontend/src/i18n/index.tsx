@@ -40,8 +40,6 @@ const en = {
   nav: {
     chat: 'Chat',
     agents: 'Agents',
-    teams: 'Teams',
-    skills: 'Skills',
     prompts: 'Prompts',
     knowledge: 'Knowledge',
     projects: 'Projects',
@@ -338,8 +336,6 @@ const ar: Dictionary = {
   nav: {
     chat: 'دردشة',
     agents: 'الوكلاء',
-    teams: 'الفرق',
-    skills: 'المهارات',
     prompts: 'الموجهات',
     knowledge: 'المعرفة',
     projects: 'المشاريع',
@@ -634,8 +630,6 @@ const fr: Dictionary = {
   nav: {
     chat: 'Chat',
     agents: 'Agents',
-    teams: 'Équipes',
-    skills: 'Compétences',
     prompts: 'Prompts',
     knowledge: 'Connaissances',
     projects: 'Projets',
@@ -929,7 +923,8 @@ const fr: Dictionary = {
 const de: Dictionary = {
   nav: {
     chat: 'Chat',
-    agents: 'Agententeams',
+    agents: 'Agenten',
+    prompts: 'Prompts',
     knowledge: 'Wissen',
     projects: 'Projekte',
     files: 'Dateien',

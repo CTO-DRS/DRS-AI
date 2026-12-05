@@ -247,7 +247,6 @@ const services: ServiceConfig[] = [
     changeOrigin: true,
     pathRewrite: { '^/api/v1/guardrail': '/api/v1/guardrail' },
     requiresAuth: true
-  },
   }
 ];
 
