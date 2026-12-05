@@ -8,6 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { promptsService, unwrap } from '@/services/api';
 import { toast } from 'sonner';
+import { useT } from '@/i18n';
+import { EmptyState } from '@/components/EmptyState';
 
 interface Prompt {
   id: string;
@@ -19,6 +21,7 @@ interface Prompt {
 }
 
 export default function Prompts() {
+  const t = useT();
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -180,7 +183,9 @@ export default function Prompts() {
             </Card>
           ))}
           {!isLoading && prompts.length === 0 && (
-            <p className="text-muted-foreground col-span-full">No prompts yet. Create one above.</p>
+            <div className="col-span-full">
+              <EmptyState icon={FileText} title={t('prompts.emptyTitle')} description={t('prompts.emptySubtitle')} />
+            </div>
           )}
         </div>
       )}

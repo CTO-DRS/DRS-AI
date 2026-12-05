@@ -304,6 +304,22 @@ const en = {
     uploaded: 'File ingested',
     uploadFailed: 'Upload failed',
   },
+  files: {
+    emptyTitle: 'No files uploaded yet',
+    emptySubtitle: 'Upload a document above to chat about its contents.',
+  },
+  prompts: {
+    emptyTitle: 'No prompts yet',
+    emptySubtitle: 'Create your first prompt template above to reuse it anytime.',
+  },
+  models: {
+    emptyTitle: 'No models installed yet',
+    emptySubtitle: 'Pull a model above to start chatting - llama3.2:3b downloads automatically on first boot.',
+  },
+  projects: {
+    emptyTitle: 'No projects yet',
+    emptySubtitle: 'Create your first AI-powered project to organize chats, files, and agents.',
+  },
   voice: {
     title: 'Voice',
     subtitle: 'Live speech recognition and text-to-speech — keyless via the browser, optional server providers',
@@ -600,6 +616,22 @@ const ar: Dictionary = {
     uploaded: 'تمت فهرسة الملف',
     uploadFailed: 'فشل الرفع',
   },
+  files: {
+    emptyTitle: 'لا توجد ملفات مرفوعة بعد',
+    emptySubtitle: 'ارفع مستندًا من الأعلى للدردشة حول محتواه.',
+  },
+  prompts: {
+    emptyTitle: 'لا توجد موجهات بعد',
+    emptySubtitle: 'أنشئ أول قالب موجه من الأعلى لإعادة استخدامه في أي وقت.',
+  },
+  models: {
+    emptyTitle: 'لا توجد نماذج مثبتة بعد',
+    emptySubtitle: 'اسحب نموذجًا من الأعلى لبدء الدردشة - يُنزَّل llama3.2:3b تلقائيًا عند أول تشغيل.',
+  },
+  projects: {
+    emptyTitle: 'لا توجد مشاريع بعد',
+    emptySubtitle: 'أنشئ أول مشروع مدعوم بالذكاء الاصطناعي لتنظيم المحادثات والملفات والوكلاء.',
+  },
   voice: {
     title: 'الصوت',
     subtitle: 'تعرف حي على الكلام وتحويل النص إلى كلام — بدون مفاتيح عبر المتصفح، مع مزودين اختياريين على الخادم',
@@ -894,6 +926,22 @@ const fr: Dictionary = {
     uploaded: 'Fichier ingéré',
     uploadFailed: 'Échec du téléversement',
   },
+  files: {
+    emptyTitle: 'Aucun fichier téléversé',
+    emptySubtitle: 'Téléversez un document ci-dessus pour discuter de son contenu.',
+  },
+  prompts: {
+    emptyTitle: 'Aucune invite pour le moment',
+    emptySubtitle: 'Créez votre premier modèle d\'invite ci-dessus pour le réutiliser à tout moment.',
+  },
+  models: {
+    emptyTitle: 'Aucun modèle installé',
+    emptySubtitle: 'Téléchargez un modèle ci-dessus pour commencer - llama3.2:3b se télécharge automatiquement au premier démarrage.',
+  },
+  projects: {
+    emptyTitle: 'Aucun projet pour le moment',
+    emptySubtitle: 'Créez votre premier projet alimenté par l\'IA pour organiser discussions, fichiers et agents.',
+  },
   voice: {
     title: 'Vocal',
     subtitle: 'Reconnaissance vocale en direct et synthèse — sans clé via le navigateur, fournisseurs serveur optionnels',
@@ -1187,6 +1235,22 @@ const de: Dictionary = {
     upload: 'Datei hochladen',
     uploaded: 'Datei erfasst',
     uploadFailed: 'Upload fehlgeschlagen',
+  },
+  files: {
+    emptyTitle: 'Noch keine Dateien hochgeladen',
+    emptySubtitle: 'Laden Sie oben ein Dokument hoch, um über dessen Inhalt zu chatten.',
+  },
+  prompts: {
+    emptyTitle: 'Noch keine Prompts',
+    emptySubtitle: 'Erstellen Sie oben Ihre erste Prompt-Vorlage.',
+  },
+  models: {
+    emptyTitle: 'Noch keine Modelle installiert',
+    emptySubtitle: 'Laden Sie oben ein Modell herunter - llama3.2:3b wird beim ersten Start automatisch geladen.',
+  },
+  projects: {
+    emptyTitle: 'Noch keine Projekte',
+    emptySubtitle: 'Erstellen Sie Ihr erstes KI-gestütztes Projekt, um Chats, Dateien und Agenten zu organisieren.',
   },
   voice: {
     title: 'Sprache',

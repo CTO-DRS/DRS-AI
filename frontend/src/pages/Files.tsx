@@ -4,8 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { fileService } from '@/services/api';
 import { toast } from 'sonner';
+import { useT } from '@/i18n';
+import { EmptyState } from '@/components/EmptyState';
 
 export default function Files() {
+  const t = useT();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<Array<{ fileId: string; originalName: string; size: number; uploadedAt?: string; processed?: { text: string } }>>([]);
@@ -128,13 +131,7 @@ export default function Files() {
       </Card>
 
       {uploadedFiles.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center text-muted-foreground">
-            <FileText className="w-10 h-10 mx-auto mb-3 opacity-40" />
-            <p>No files uploaded yet.</p>
-            <p className="text-sm mt-1">Upload a document above to chat about its contents.</p>
-          </CardContent>
-        </Card>
+        <EmptyState icon={FileText} title={t('files.emptyTitle')} description={t('files.emptySubtitle')} />
       ) : (
         <div className="space-y-4">
           <h3 className="text-lg font-medium">Uploaded Files</h3>

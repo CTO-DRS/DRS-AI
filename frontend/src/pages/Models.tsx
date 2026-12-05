@@ -7,6 +7,8 @@ import { Progress } from '@/components/ui/progress';
 import { chatService } from '@/services/api';
 import { Model } from '@/types';
 import { toast } from 'sonner';
+import { useT } from '@/i18n';
+import { EmptyState } from '@/components/EmptyState';
 import { Cpu, Download, Trash2, RefreshCw, Loader2 } from 'lucide-react';
 
 interface PullState {
@@ -16,6 +18,7 @@ interface PullState {
 }
 
 export default function Models() {
+  const t = useT();
   const [models, setModels] = useState<Model[]>([]);
   const [pulling, setPulling] = useState<Record<string, PullState>>({});
   const [pullName, setPullName] = useState('');
@@ -122,12 +125,7 @@ export default function Models() {
       ))}
 
       {models.length === 0 && pullingCount === 0 && (
-        <Card>
-          <CardContent className="pt-6 text-center text-muted-foreground">
-            No models installed yet. Pull one above to start chatting - the
-            default llama3.2:3b downloads automatically on first boot.
-          </CardContent>
-        </Card>
+        <EmptyState icon={Cpu} title={t('models.emptyTitle')} description={t('models.emptySubtitle')} />
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

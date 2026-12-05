@@ -7,6 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
+import { useT } from '@/i18n';
+import { EmptyState } from '@/components/EmptyState';
 
 interface Project {
   id: string;
@@ -17,6 +19,7 @@ interface Project {
 }
 
 export default function Projects() {
+  const t = useT();
   const [projects, setProjects] = useState<Project[]>([]);
   const [newProject, setNewProject] = useState({ name: '', description: '', type: 'web' });
 
@@ -99,13 +102,7 @@ export default function Projects() {
       </div>
 
       {projects.length === 0 ? (
-        <Card className="p-12 text-center">
-          <FolderOpen className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-medium">No projects yet</h3>
-          <p className="text-muted-foreground mt-2">
-            Create your first AI-powered project
-          </p>
-        </Card>
+        <EmptyState icon={FolderOpen} title={t('projects.emptyTitle')} description={t('projects.emptySubtitle')} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {projects.map((project) => (
