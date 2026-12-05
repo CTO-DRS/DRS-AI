@@ -20,4 +20,30 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // This codebase predates the strict react-hooks compiler rules; its
+    // idiomatic fetch-on-mount and render-adjust patterns are flagged by
+    // set-state-in-effect. Keep the other react-hooks rules on.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'react-hooks/set-state-in-effect': 'off',
+    },
+  },
+  {
+    // shadcn/ui boilerplate and context/i18n modules export hooks and
+    // constants alongside components by design.
+    files: ['src/components/ui/**', 'src/contexts/**', 'src/i18n/**', 'src/components/theme-provider.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    // shadcn/ui boilerplate uses render-time patterns the strict
+    // react-hooks rules flag (pre-existing upstream code).
+    files: ['src/components/ui/**', 'src/hooks/use-mobile.ts'],
+    rules: {
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/purity': 'off',
+    },
+  },
 ])

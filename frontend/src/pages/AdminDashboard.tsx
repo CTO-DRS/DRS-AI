@@ -7,15 +7,17 @@ import { adminService } from '@/services/api';
 import { ServiceHealth, User } from '@/types';
 import { toast } from 'sonner';
 
+interface ActivityItem {
+  action: string;
+  resource: string;
+  created_at: string;
+}
+
 export default function AdminDashboard() {
   const [health, setHealth] = useState<ServiceHealth | null>(null);
   const [users, setUsers] = useState<User[]>([]);
-  const [activity, setActivity] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    loadData();
-  }, []);
+  const [activity, setActivity] = useState<ActivityItem[]>([]);
+  const [, setIsLoading] = useState(true);
 
   const loadData = async () => {
     try {
@@ -28,12 +30,16 @@ export default function AdminDashboard() {
       setHealth(healthRes.data);
       setUsers(usersRes.data.users);
       setActivity(activityRes.data.activity);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load admin data');
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   const getStatusIcon = (status: string) => {
     switch (status) {

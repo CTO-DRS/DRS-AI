@@ -52,7 +52,7 @@ const nodeColors: Record<string, string> = {
 interface WorkflowNodeData {
   label: string;
   type: string;
-  config?: Record<string, any>;
+  config?: Record<string, unknown>;
   status?: 'idle' | 'running' | 'success' | 'error';
 }
 

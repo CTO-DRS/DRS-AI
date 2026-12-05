@@ -35,7 +35,8 @@ api.interceptors.response.use(
 export const authService = {
   login: (email: string, password: string, twoFactorCode?: string) =>
     api.post('/auth/login', { email, password, twoFactorCode }),
-  register: (data: any) => api.post('/auth/register', data),
+  register: (data: { email: string; username: string; password: string; firstName?: string; lastName?: string }) =>
+    api.post('/auth/register', data),
   logout: () => api.post('/auth/logout'),
   refreshToken: (refreshToken: string) =>
     api.post('/auth/refresh', { refreshToken }),
@@ -96,7 +97,7 @@ export const adminService = {
   getHealth: () => api.get('/admin/health'),
   getActivity: () => api.get('/admin/activity'),
   getUsers: () => api.get('/admin/users'),
-  updateUser: (id: string, data: any) => api.patch(`/admin/users/${id}`, data)
+  updateUser: (id: string, data: Record<string, unknown>) => api.patch(`/admin/users/${id}`, data)
 };
 
 /** Agent Teams / HITL approvals / MCP — orchestrator v2 via gateway proxy. */

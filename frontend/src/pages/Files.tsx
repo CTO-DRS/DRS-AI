@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Upload, FileText, X, Loader2 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { fileService } from '@/services/api';
 import { toast } from 'sonner';
@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 export default function Files() {
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
+  const [uploadedFiles, setUploadedFiles] = useState<Array<{ originalName: string; size: number; processed?: { text: string } }>>([]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -19,6 +19,19 @@ export default function Files() {
     e.preventDefault();
     setIsDragging(false);
   }, []);
+
+  const uploadFile = async (file: File) => {
+    try {
+      setIsUploading(true);
+      const response = await fileService.upload(file);
+      setUploadedFiles(prev => [...prev, response.data]);
+      toast.success(`Uploaded ${file.name}`);
+    } catch {
+      toast.error(`Failed to upload ${file.name}`);
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleDrop = useCallback(async (e: React.DragEvent) => {
     e.preventDefault();
@@ -37,18 +50,6 @@ export default function Files() {
     }
   };
 
-  const uploadFile = async (file: File) => {
-    try {
-      setIsUploading(true);
-      const response = await fileService.upload(file);
-      setUploadedFiles(prev => [...prev, response.data]);
-      toast.success(`Uploaded ${file.name}`);
-    } catch (error) {
-      toast.error(`Failed to upload ${file.name}`);
-    } finally {
-      setIsUploading(false);
-    }
-  };
 
   const removeFile = (index: number) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));

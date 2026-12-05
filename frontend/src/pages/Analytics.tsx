@@ -9,20 +9,20 @@ export default function Analytics() {
   const [stats, setStats] = useState<SystemStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    loadStats();
-  }, []);
-
   const loadStats = async () => {
     try {
       const response = await adminService.getStats();
       setStats(response.data);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load analytics');
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadStats();
+  }, []);
 
   const statCards = [
     {

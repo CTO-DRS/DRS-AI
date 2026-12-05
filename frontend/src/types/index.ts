@@ -67,7 +67,7 @@ export interface Task {
   status: 'pending' | 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
   result?: {
     output: string;
-    metadata?: any;
+    metadata?: Record<string, unknown>;
   };
   createdAt: string;
 }

@@ -51,8 +51,6 @@ export default function ServerGate({ children }: { children: ReactNode }) {
   }, []);
 
   const autoConnect = useCallback(async () => {
-    setStatus('checking');
-    setFailed(false);
     // a previously saved address always wins if it still answers
     if (hasCustomApiUrl() && (await probeGateway(getApiUrl()))) {
       setStatus('ok');
@@ -218,7 +216,7 @@ export default function ServerGate({ children }: { children: ReactNode }) {
                 t('server.testAndSave')
               )}
             </Button>
-            <Button variant="outline" size="icon" onClick={() => void autoConnect()} aria-label={t('server.retry')}>
+            <Button variant="outline" size="icon" onClick={() => { setStatus('checking'); setFailed(false); void autoConnect(); }} aria-label={t('server.retry')}>
               <RefreshCw className="w-4 h-4" />
             </Button>
           </div>

@@ -20,14 +20,12 @@ import {
   Save, 
   Trash2, 
   Plus, 
-  Settings,
   Copy,
   Download,
   Upload
 } from 'lucide-react';
 import { WorkflowNode } from './WorkflowNode';
 import { NodePalette } from './NodePalette';
-import { cn } from '@/lib/utils';
 
 const nodeTypes: NodeTypes = {
   workflowNode: WorkflowNode

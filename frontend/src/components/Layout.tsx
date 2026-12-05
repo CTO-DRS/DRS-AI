@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
@@ -12,7 +12,13 @@ export default function Layout() {
   useLiveEvents(isAuthenticated);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  // Close the drawer on navigation (render-phase adjust: React-recommended
+  // alternative to setState inside an effect).
+  const [prevPath, setPrevPath] = useState(location.pathname);
+  if (location.pathname !== prevPath) {
+    setPrevPath(location.pathname);
+    setMenuOpen(false);
+  }
 
   return (
     <div className="flex h-dvh bg-background">

@@ -9,23 +9,23 @@ import { toast } from 'sonner';
 
 export default function Models() {
   const [models, setModels] = useState<Model[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    loadModels();
-  }, []);
+  const [, setIsLoading] = useState(false);
 
   const loadModels = async () => {
     try {
       setIsLoading(true);
       const response = await chatService.getModels();
       setModels(response.data.models);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load models');
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadModels();
+  }, []);
 
   const formatSize = (bytes: number) => {
     const gb = bytes / (1024 * 1024 * 1024);

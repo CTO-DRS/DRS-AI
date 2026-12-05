@@ -27,23 +27,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const initAuth = async () => {
-      const tokens = localStorage.getItem('tokens');
-      if (tokens) {
-        try {
-          await refreshToken();
-          const userData = await authService.getMe();
-          setUser(userData);
-        } catch (error) {
-          localStorage.removeItem('tokens');
-        }
-      }
-      setIsLoading(false);
-    };
-    initAuth();
-  }, []);
-
   const login = async (email: string, password: string, twoFactorCode?: string) => {
     try {
       const response = await authService.login(email, password, twoFactorCode);
@@ -53,8 +36,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('tokens', JSON.stringify(tokens));
       setUser(user);
       toast.success('Welcome back!');
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Login failed');
+    } catch (error) {
+      const err = error as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(err.response?.data?.error?.message || 'Login failed');
       throw error;
     }
   };
@@ -69,8 +53,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('tokens', JSON.stringify(tokens));
       setUser(user);
       toast.success('Account created — welcome!');
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Registration failed');
+    } catch (error) {
+      const err = error as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(err.response?.data?.error?.message || 'Registration failed');
       throw error;
     }
   };
@@ -102,6 +87,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   };
+
+  useEffect(() => {
+    const initAuth = async () => {
+      const tokens = localStorage.getItem('tokens');
+      if (tokens) {
+        try {
+          await refreshToken();
+          const userData = await authService.getMe();
+          setUser(userData);
+        } catch {
+          localStorage.removeItem('tokens');
+        }
+      }
+      setIsLoading(false);
+    };
+    initAuth();
+  }, []);
 
   return (
     <AuthContext.Provider value={{
