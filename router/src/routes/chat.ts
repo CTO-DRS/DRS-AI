@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import ollamaService from '../services/ollamaService';
 import providerService, { ChatMessage } from '../services/providerService';
+import { isDemoMode, demoChatJson, streamDemoChat } from '../services/demoService';
 import logger from '../utils/logger';
 
 const router = Router();
@@ -45,6 +46,15 @@ router.post('/', async (req, res) => {
           message: 'Model and messages array are required'
         }
       });
+    }
+
+    if (isDemoMode()) {
+      if (stream) {
+        streamDemoChat(res, model, messages);
+      } else {
+        res.json({ success: true, data: demoChatJson(model, messages) });
+      }
+      return;
     }
 
     const request = {
@@ -168,6 +178,16 @@ router.post('/generate', async (req, res) => {
           message: 'Model and prompt are required'
         }
       });
+    }
+
+    if (isDemoMode()) {
+      const messages = [{ role: 'user', content: prompt }];
+      if (stream) {
+        streamDemoChat(res, model, messages);
+      } else {
+        res.json({ success: true, data: demoChatJson(model, messages) });
+      }
+      return;
     }
 
     const request = {

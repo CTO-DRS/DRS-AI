@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import ollamaService from '../services/ollamaService';
+import { isDemoMode, DEMO_MODEL, demoChatJson } from '../services/demoService';
 import logger from '../utils/logger';
 
 /**
@@ -72,6 +73,12 @@ function toOpenAIToolCalls(ollamaToolCalls: any[] | undefined): OpenAIToolCall[]
 // ============ GET /v1/models ============
 router.get('/models', async (_req, res) => {
   try {
+    if (isDemoMode()) {
+      return res.json({
+        object: 'list',
+        data: [{ id: DEMO_MODEL.id, object: 'model', created: Math.floor(Date.now() / 1000), owned_by: 'demo' }]
+      });
+    }
     const models = await ollamaService.listModels();
     res.json({
       object: 'list',
@@ -117,6 +124,38 @@ router.post('/chat/completions', async (req, res) => {
           type: 'invalid_request_error',
           code: 'invalid_request'
         }
+      });
+    }
+
+    if (isDemoMode()) {
+      const demo = demoChatJson(model, toOllamaMessages(messages));
+      if (stream) {
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Connection', 'keep-alive');
+        const words = demo.message.content.split(/(\s+)/);
+        let i = 0;
+        const tick = () => {
+          if (i >= words.length) {
+            res.write(`data: ${JSON.stringify({ id: 'chatcmpl-demo', object: 'chat.completion.chunk', created: Math.floor(Date.now() / 1000), model, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] })}\n\n`);
+            res.write('data: [DONE]\n\n');
+            res.end();
+            return;
+          }
+          res.write(`data: ${JSON.stringify({ id: 'chatcmpl-demo', object: 'chat.completion.chunk', created: Math.floor(Date.now() / 1000), model, choices: [{ index: 0, delta: { role: 'assistant', content: words[i] }, finish_reason: null }] })}\n\n`);
+          i += 1;
+          setTimeout(tick, 30);
+        };
+        tick();
+        return;
+      }
+      return res.json({
+        id: 'chatcmpl-demo',
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model,
+        choices: [{ index: 0, message: demo.message, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }
       });
     }
 

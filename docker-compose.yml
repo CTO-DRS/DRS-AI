@@ -137,6 +137,8 @@ services:
       - OLLAMA_HOST=http://ollama:11434
       - OLLAMA_URL=http://ollama:11434
       - OLLAMA_MODEL=llama3.2:3b
+      # Serve canned demo answers without any model (trial/eval deployments)
+      - DEMO_MODE=${DEMO_MODE:-false}
       - REDIS_HOST=redis
       - REDIS_URL=redis://redis:6379
       - REDIS_PORT=6379

@@ -33,7 +33,7 @@ A new user can:
 
 - [ ] End-to-end chat verification on a real deployment (codespace or user machine): register, login, send message, streamed reply, reload persistence
 - [ ] First-run onboarding: empty-state guidance per page
-- [ ] Demo/trial experience: optional read-only demo mode so visitors can try the UI without a local model
+- [x] Demo/trial experience: `DEMO_MODE=true` serves canned, clearly-marked chat answers and a demo model with no Ollama (router + /v1 API + compose/.env.example)
 
 ## Later
 

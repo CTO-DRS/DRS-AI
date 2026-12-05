@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import ollamaService from '../services/ollamaService';
+import { isDemoMode, DEMO_MODEL } from '../services/demoService';
 import logger from '../utils/logger';
 
 const router = Router();
@@ -7,6 +8,9 @@ const router = Router();
 // List all models
 router.get('/', async (req, res) => {
   try {
+    if (isDemoMode()) {
+      return res.json({ success: true, data: { models: [DEMO_MODEL], pulling: {}, demo: true } });
+    }
     const models = await ollamaService.listModels();
     res.json({
       success: true,

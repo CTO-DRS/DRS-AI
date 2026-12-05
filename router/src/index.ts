@@ -143,6 +143,7 @@ app.use((req, res) => {
 // startup. Disable with OLLAMA_AUTO_PULL=false.
 const ensureDefaultModel = async (): Promise<void> => {
   if (process.env.OLLAMA_AUTO_PULL === 'false') return;
+  if (process.env.DEMO_MODE === 'true') return;
   const model = process.env.OLLAMA_MODEL || 'llama3.2:3b';
   for (let attempt = 1; attempt <= 30; attempt++) {
     try {

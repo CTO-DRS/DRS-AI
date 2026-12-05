@@ -160,6 +160,8 @@ DRS AI is organized into 5 tiers: **Clients** → **Gateway** → **AI OS Servic
 
 ## 🚀 Quick Start
 
+First run without a model: set `DEMO_MODE=true` in `.env` to get canned demo answers in the chat UI while you evaluate the platform. Turn it off once a model is pulled.
+
 ### Prerequisites
 - Docker & Docker Compose
 - 8GB+ RAM (16GB recommended)
