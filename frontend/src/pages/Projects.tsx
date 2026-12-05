@@ -25,7 +25,7 @@ export default function Projects() {
 
   const createProject = () => {
     if (!newProject.name) {
-      toast.error('Project name is required');
+      toast.error(t('projects.nameRequired'));
       return;
     }
 
@@ -39,16 +39,16 @@ export default function Projects() {
 
     setProjects([...projects, project]);
     setNewProject({ name: '', description: '', type: 'web' });
-    toast.success('Project created');
+    toast.success(t('projects.created'));
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Projects</h1>
+          <h1 className="text-3xl font-bold">{t('projects.title')}</h1>
           <p className="text-muted-foreground mt-2">
-            AI-powered project generation and management
+            {t('projects.subtitle')}
           </p>
         </div>
 
@@ -56,45 +56,45 @@ export default function Projects() {
           <DialogTrigger asChild>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              New Project
+              {t('projects.new')}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle>Create New Project</DialogTitle>
+              <DialogTitle>{t('projects.createTitle')}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-4">
               <div>
-                <label className="text-sm font-medium">Project Name</label>
+                <label className="text-sm font-medium">{t('projects.nameLabel')}</label>
                 <Input
                   value={newProject.name}
                   onChange={(e) => setNewProject({ ...newProject, name: e.target.value })}
-                  placeholder="My Awesome Project"
+                  placeholder={t('projects.namePlaceholder')}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">Description</label>
+                <label className="text-sm font-medium">{t('projects.descLabel')}</label>
                 <Textarea
                   value={newProject.description}
                   onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
-                  placeholder="Describe what you want to build..."
+                  placeholder={t('projects.descPlaceholder')}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">Project Type</label>
+                <label className="text-sm font-medium">{t('projects.typeLabel')}</label>
                 <select
                   className="w-full p-2 rounded-md border bg-background"
                   value={newProject.type}
                   onChange={(e) => setNewProject({ ...newProject, type: e.target.value })}
                 >
-                  <option value="web">Web Application</option>
-                  <option value="api">API Service</option>
-                  <option value="cli">CLI Tool</option>
-                  <option value="script">Automation Script</option>
+                  <option value="web">{t('projects.typeWeb')}</option>
+                  <option value="api">{t('projects.typeApi')}</option>
+                  <option value="cli">{t('projects.typeCli')}</option>
+                  <option value="script">{t('projects.typeScript')}</option>
                 </select>
               </div>
               <Button onClick={createProject} className="w-full">
-                Create Project
+                {t('projects.create')}
               </Button>
             </div>
           </DialogContent>
@@ -130,10 +130,10 @@ export default function Projects() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
-                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                    <DropdownMenuItem>Export</DropdownMenuItem>
+                    <DropdownMenuItem>{t('projects.edit')}</DropdownMenuItem>
+                    <DropdownMenuItem>{t('projects.export')}</DropdownMenuItem>
                     <DropdownMenuItem className="text-destructive">
-                      Delete
+                      {t('projects.delete')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

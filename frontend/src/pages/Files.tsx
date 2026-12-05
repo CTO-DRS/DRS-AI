@@ -42,9 +42,9 @@ export default function Files() {
       setIsUploading(true);
       await fileService.upload(file);
       await loadFiles();
-      toast.success(`Uploaded ${file.name}`);
+      toast.success(`${t('files.uploaded')} ${file.name}`);
     } catch {
-      toast.error(`Failed to upload ${file.name}`);
+      toast.error(`${t('files.uploadFailed')} ${file.name}`);
     } finally {
       setIsUploading(false);
     }
@@ -72,18 +72,18 @@ export default function Files() {
     try {
       await fileService.remove(fileId);
       setUploadedFiles(prev => prev.filter((f) => f.fileId !== fileId));
-      toast.success('File deleted');
+      toast.success(t('files.deleted'));
     } catch {
-      toast.error('Failed to delete file');
+      toast.error(t('files.deleteFailed'));
     }
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Files</h1>
+        <h1 className="text-3xl font-bold">{t('files.title')}</h1>
         <p className="text-muted-foreground mt-2">
-          Upload and process documents for AI analysis
+          {t('files.subtitle')}
         </p>
       </div>
 
@@ -99,10 +99,10 @@ export default function Files() {
           <div className="text-center">
             <Upload className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium mb-2">
-              Drag and drop files here
+              {t('files.dropTitle')}
             </h3>
             <p className="text-muted-foreground mb-4">
-              or click to browse (PDF, DOCX, TXT, CSV)
+              {t('files.dropSubtitle')}
             </p>
             <input
               type="file"
@@ -118,10 +118,10 @@ export default function Files() {
                   {isUploading ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Uploading...
+                      {t('files.uploading')}
                     </>
                   ) : (
-                    'Browse Files'
+                    t('files.browse')
                   )}
                 </span>
               </Button>
@@ -134,7 +134,7 @@ export default function Files() {
         <EmptyState icon={FileText} title={t('files.emptyTitle')} description={t('files.emptySubtitle')} />
       ) : (
         <div className="space-y-4">
-          <h3 className="text-lg font-medium">Uploaded Files</h3>
+          <h3 className="text-lg font-medium">{t('files.uploadedTitle')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {uploadedFiles.map((file) => (
               <Card key={file.fileId}>

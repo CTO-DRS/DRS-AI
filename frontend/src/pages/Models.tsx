@@ -33,11 +33,11 @@ export default function Models() {
       setModels(data.models ?? []);
       setPulling(data.pulling ?? {});
     } catch {
-      toast.error('Failed to load models');
+      toast.error(t('models.loadFailed'));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   // Poll while any pull is in progress so progress bars advance.
   const pullingCount = Object.keys(pulling).length;
@@ -56,11 +56,11 @@ export default function Models() {
     try {
       setPulling(prev => ({ ...prev, [model]: { status: 'starting' } }));
       await chatService.pullModel(model);
-      toast.success(`Model ${model} pulled`);
+      toast.success(`${t('models.pulled')}: ${model}`);
       setPullName('');
       await loadModels();
     } catch {
-      toast.error(`Failed to pull ${model}`);
+      toast.error(`${t('models.pullFailed')} ${model}`);
       await loadModels();
     }
   };
@@ -68,10 +68,10 @@ export default function Models() {
   const remove = async (name: string) => {
     try {
       await chatService.deleteModel(name);
-      toast.success(`Deleted ${name}`);
+      toast.success(`${t('models.deleted')} ${name}`);
       await loadModels();
     } catch {
-      toast.error(`Failed to delete ${name}`);
+      toast.error(`${t('models.deleteFailed')} ${name}`);
     }
   };
 
@@ -86,9 +86,9 @@ export default function Models() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold">Models</h1>
+        <h1 className="text-2xl md:text-3xl font-bold">{t('models.title')}</h1>
         <p className="text-muted-foreground mt-2">
-          Manage your local AI models
+          {t('models.subtitle')}
         </p>
       </div>
 
@@ -99,12 +99,12 @@ export default function Models() {
             <Input
               value={pullName}
               onChange={(e) => setPullName(e.target.value)}
-              placeholder="Model name, e.g. llama3.2:3b"
+              placeholder={t('models.pullPlaceholder')}
               onKeyDown={(e) => { if (e.key === 'Enter') pull(pullName); }}
             />
             <Button onClick={() => pull(pullName)} disabled={!pullName.trim()} className="shrink-0">
               <Download className="w-4 h-4 me-2" />
-              Pull model
+              {t('models.pull')}
             </Button>
           </div>
         </CardContent>
@@ -116,7 +116,7 @@ export default function Models() {
           <CardContent className="pt-6 space-y-2">
             <div className="flex items-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin" />
-              <p className="text-sm font-medium">Downloading {name}</p>
+              <p className="text-sm font-medium">{t('models.downloading')} {name}</p>
               <span className="text-xs text-muted-foreground">{p.status}</span>
             </div>
             <Progress value={pullPercent(p)} />
@@ -149,33 +149,33 @@ export default function Models() {
 
               <div className="flex flex-wrap gap-2">
                 {model.capabilities.chat && (
-                  <Badge variant="secondary">Chat</Badge>
+                  <Badge variant="secondary">{t('models.capChat')}</Badge>
                 )}
                 {model.capabilities.code && (
-                  <Badge variant="secondary">Code</Badge>
+                  <Badge variant="secondary">{t('models.capCode')}</Badge>
                 )}
                 {model.capabilities.reasoning && (
-                  <Badge variant="secondary">Reasoning</Badge>
+                  <Badge variant="secondary">{t('models.capReasoning')}</Badge>
                 )}
                 {model.capabilities.vision && (
-                  <Badge variant="secondary">Vision</Badge>
+                  <Badge variant="secondary">{t('models.capVision')}</Badge>
                 )}
                 {model.capabilities.embedding && (
-                  <Badge variant="secondary">Embedding</Badge>
+                  <Badge variant="secondary">{t('models.capEmbedding')}</Badge>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-muted-foreground">Size</p>
+                  <p className="text-muted-foreground">{t('models.size')}</p>
                   <p className="font-medium">{formatSize(model.size)}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">Parameters</p>
+                  <p className="text-muted-foreground">{t('models.parameters')}</p>
                   <p className="font-medium">{model.parameters}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">Quantization</p>
+                  <p className="text-muted-foreground">{t('models.quantization')}</p>
                   <p className="font-medium">{model.quantization}</p>
                 </div>
               </div>
@@ -183,7 +183,7 @@ export default function Models() {
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" className="flex-1" onClick={() => pull(model.id)}>
                   <RefreshCw className="w-4 h-4 me-2" />
-                  Update
+                  {t('models.update')}
                 </Button>
                 <Button variant="outline" size="sm" className="text-destructive" onClick={() => remove(model.id)}>
                   <Trash2 className="w-4 h-4" />

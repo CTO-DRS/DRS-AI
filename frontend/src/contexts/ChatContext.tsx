@@ -275,8 +275,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           )
         );
         streamed = true;
-      } catch {
-        toast.error(t('chat.sendFailed'));
+      } catch (error) {
+        // Point at the fix when the backend says no model can serve the chat.
+        const e = error as { response?: { data?: { error?: { message?: string } } } };
+        const msg = e?.response?.data?.error?.message || '';
+        toast.error(/model.*not found|no model|no models/i.test(msg) ? t('chat.noModelError') : t('chat.sendFailed'));
         // Remove the empty assistant placeholder on total failure.
         setMessages(prev => prev.filter(m => m.id !== assistantId));
       }

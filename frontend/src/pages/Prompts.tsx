@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FileText, Plus, Trash2, Wand2, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,34 +34,34 @@ export default function Prompts() {
   const [rendered, setRendered] = useState<Record<string, string>>({});
   const [rendering, setRendering] = useState<string | null>(null);
 
-  const loadPrompts = async () => {
+  const loadPrompts = useCallback(async () => {
     try {
       setIsLoading(true);
       const response = await promptsService.list();
       setPrompts(unwrap<{ prompts?: Prompt[] }>(response)?.prompts || []);
     } catch {
-      toast.error('Failed to load prompts');
+      toast.error(t('prompts.loadFailed'));
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [t]);
 
-  useEffect(() => { loadPrompts(); }, []);
+  useEffect(() => { loadPrompts(); }, [loadPrompts]);
 
   const create = async () => {
     if (!name.trim() || !template.trim()) {
-      toast.error('Name and template are required');
+      toast.error(t('prompts.required'));
       return;
     }
     try {
       await promptsService.create({ name: name.trim(), template, description });
-      toast.success('Prompt saved');
+      toast.success(t('prompts.saved'));
       setName(''); setDescription(''); setTemplate('');
       setDialogOpen(false);
       await loadPrompts();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: { message?: string } } } };
-      toast.error(err.response?.data?.error?.message || 'Failed to create prompt');
+      toast.error(err.response?.data?.error?.message || t('prompts.createFailed'));
     }
   };
 
@@ -70,7 +70,7 @@ export default function Prompts() {
       await promptsService.remove(prompt.id);
       await loadPrompts();
     } catch {
-      toast.error('Failed to delete prompt');
+      toast.error(t('prompts.deleteFailed'));
     }
   };
 
@@ -81,7 +81,7 @@ export default function Prompts() {
       const response = await promptsService.render(prompt.id, vars);
       setRendered(prev => ({ ...prev, [prompt.id]: unwrap<{ rendered?: string }>(response)?.rendered || '' }));
     } catch {
-      toast.error('Failed to render prompt');
+      toast.error(t('prompts.renderFailed'));
     } finally {
       setRendering(null);
     }
@@ -91,25 +91,25 @@ export default function Prompts() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Prompt Library</h1>
+          <h1 className="text-3xl font-bold">{t('prompts.title')}</h1>
           <p className="text-muted-foreground mt-2">
-            Reusable prompt templates with {'{{variables}}'} — render and copy
+            {t('prompts.subtitle')}
           </p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="w-4 h-4 mr-2" />
-              New Prompt
+              {t('prompts.new')}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Create Prompt Template</DialogTitle>
+              <DialogTitle>{t('prompts.createTitle')}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" />
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description (optional)" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('prompts.namePlaceholder')} />
+              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('prompts.descPlaceholder')} />
               <Textarea
                 value={template}
                 onChange={(e) => setTemplate(e.target.value)}
@@ -118,7 +118,7 @@ export default function Prompts() {
               />
               <Button onClick={create}>
                 <FileText className="w-4 h-4 mr-2" />
-                Save Prompt
+                {t('prompts.save')}
               </Button>
             </div>
           </DialogContent>
@@ -126,7 +126,7 @@ export default function Prompts() {
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground">Loading prompts…</p>
+        <p className="text-muted-foreground">{t('prompts.loading')}</p>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {prompts.map((prompt) => (
@@ -135,7 +135,7 @@ export default function Prompts() {
                 <div className="flex items-start justify-between">
                   <div>
                     <CardTitle className="text-lg">{prompt.name}</CardTitle>
-                    <CardDescription>{prompt.description || 'No description'}</CardDescription>
+                    <CardDescription>{prompt.description || t('prompts.noDescription')}</CardDescription>
                   </div>
                   <Button variant="outline" size="icon" className="text-destructive h-8 w-8" onClick={() => remove(prompt)}>
                     <Trash2 className="w-4 h-4" />
@@ -171,7 +171,7 @@ export default function Prompts() {
 
                 <Button size="sm" variant="outline" onClick={() => render(prompt)} disabled={rendering === prompt.id}>
                   {rendering === prompt.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Wand2 className="w-4 h-4 mr-2" />}
-                  Render
+                  {t('prompts.render')}
                 </Button>
 
                 {rendered[prompt.id] && (
