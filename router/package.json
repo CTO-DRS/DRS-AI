@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node-dev --respawn src/index.ts"
+    "dev": "ts-node-dev --respawn src/index.ts",
+    "test": "npm run build && node --test test/smoke.test.cjs"
   },
   "dependencies": {
     "express": "^4.18.2",

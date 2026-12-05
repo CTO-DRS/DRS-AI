@@ -218,14 +218,16 @@ process.on('unhandledRejection', (reason, promise) => {
   logger.error('Unhandled rejection at:', promise, 'reason:', reason);
 });
 
-// Start server
-server.listen(PORT, () => {
-  logger.info(`=================================`);
-  logger.info(`DRS AI Gateway Service`);
-  logger.info(`Version: 1.0.0`);
-  logger.info(`Port: ${PORT}`);
-  logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
-  logger.info(`=================================`);
-});
+// Start server only when run directly (keeps `app` importable for tests)
+if (require.main === module) {
+  server.listen(PORT, () => {
+    logger.info(`=================================`);
+    logger.info(`DRS AI Gateway Service`);
+    logger.info(`Version: 1.0.0`);
+    logger.info(`Port: ${PORT}`);
+    logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    logger.info(`=================================`);
+  });
+}
 
 export default app;

@@ -10,6 +10,9 @@ export const redis = new Redis(redisUrl, {
   },
   maxRetriesPerRequest: 3,
   enableReadyCheck: true,
+  // Fail fast when Redis is down instead of queuing commands forever,
+  // so callers (e.g. /health) can report the outage.
+  enableOfflineQueue: false,
 });
 
 redis.on('connect', () => {

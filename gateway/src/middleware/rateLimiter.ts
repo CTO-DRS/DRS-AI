@@ -2,7 +2,17 @@ import rateLimit, { type Store } from 'express-rate-limit';
 import Redis from 'ioredis';
 import logger from '../utils/logger';
 
-const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
+// Offline queue disabled so commands fail fast instead of hanging forever
+// when Redis is unreachable; the store below fails open in that case.
+const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379', {
+  enableOfflineQueue: false,
+  maxRetriesPerRequest: 1,
+  retryStrategy: (times) => Math.min(times * 50, 2000),
+});
+
+redis.on('error', (err) => {
+  logger.warn('Rate-limiter Redis error:', err.message);
+});
 
 export const createRateLimiter = (options: {
   windowMs?: number;
@@ -20,12 +30,19 @@ export const createRateLimiter = (options: {
   // cannot forward (unhandled rejection) and every request hangs forever.
   const store = {
     increment: async (key: string) => {
-      const multi = redis.multi();
-      multi.incr(key);
-      multi.pexpire(key, windowMs);
-      const results = await multi.exec();
-      const totalHits = (results?.[0]?.[1] as number) || 1;
-      return { totalHits, resetTime: new Date(Date.now() + windowMs) };
+      try {
+        const multi = redis.multi();
+        multi.incr(key);
+        multi.pexpire(key, windowMs);
+        const results = await multi.exec();
+        const totalHits = (results?.[0]?.[1] as number) || 1;
+        return { totalHits, resetTime: new Date(Date.now() + windowMs) };
+      } catch (err) {
+        // Fail open: a down rate-limit store must not hang every request
+        // (it previously blocked even /health, hiding the outage itself).
+        logger.warn('Rate limiter unavailable, allowing request:', err);
+        return { totalHits: 1, resetTime: new Date(Date.now() + windowMs) };
+      }
     },
     incr: (key: string, cb: (err: unknown, hits?: number, resetTime?: Date) => void) => {
       (store as { increment: (k: string) => Promise<{ totalHits: number; resetTime: Date }> })

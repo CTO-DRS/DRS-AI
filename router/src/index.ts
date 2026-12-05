@@ -162,16 +162,18 @@ const ensureDefaultModel = async (): Promise<void> => {
   }
   logger.error(`Could not ensure default model ${model}; chat will fail until a model is pulled manually (POST /models/pull)`);
 };
-void ensureDefaultModel();
+// Start server only when run directly (keeps `app` importable for tests)
+if (require.main === module) {
+  void ensureDefaultModel();
 
-// Start server
-server.listen(PORT, () => {
-  logger.info(`=================================`);
-  logger.info(`DRS AI Model Router Service`);
-  logger.info(`Version: 1.0.0`);
-  logger.info(`Port: ${PORT}`);
-  logger.info(`Ollama: ${process.env.OLLAMA_URL || 'http://localhost:11434'}`);
-  logger.info(`=================================`);
-});
+  server.listen(PORT, () => {
+    logger.info(`=================================`);
+    logger.info(`DRS AI Model Router Service`);
+    logger.info(`Version: 1.0.0`);
+    logger.info(`Port: ${PORT}`);
+    logger.info(`Ollama: ${process.env.OLLAMA_URL || 'http://localhost:11434'}`);
+    logger.info(`=================================`);
+  });
+}
 
 export default app;
