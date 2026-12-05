@@ -28,6 +28,39 @@ Purely additive: no existing feature or route changes behaviour.
   Commits go to a working branch (`drs-ai/<slug>`) and open a PR. Pushing to a
   default branch needs an explicit confirmation in the UI.
 
+## Cloud model providers (free, non-local)
+
+Findings from the survey of `router/src/services/providerService.ts`:
+a provider registry already exists (OpenAI-compatible and Anthropic wire
+APIs, presets for openai, anthropic, deepseek, openrouter, gemini, groq,
+custom) but it is not usable by real users yet:
+
+- the registry is **global**, not per user, so one user's key serves everyone;
+- API keys are stored **in plaintext** in Redis;
+- the gateway has **no route** for it and the frontend has **no settings UI**;
+- there is no Cerebras preset and the model list does not merge cloud + local.
+
+Plan (extends, does not replace, the existing layer):
+
+- **Per-user BYOK**: each user adds their own key per provider. Keys are
+  encrypted at rest (same AES-256-GCM helper as the GitHub token), scoped by
+  `X-User-ID`, never returned to clients (only a masked tail), never logged,
+  never in the repo.
+- **Free-tier presets** (first-class, with a "get a free key" link and the
+  known free models): OpenRouter (`:free` models), Google AI Studio / Gemini,
+  Groq, Cerebras, Mistral (free experiment tier). GitHub Models is a
+  candidate for signed-in GitHub users and is added only after a real call
+  proves the token works there. Existing presets stay.
+- **Unified model picker**: `/models` returns local Ollama models plus each
+  enabled provider's models, tagged `local` / `cloud:<provider>` with a
+  free badge where known. Provider failures never break the local list.
+- **Settings page**: add key, test, enable/disable, remove, per provider.
+  i18n in en/ar/fr/de. Fresh installs without Ollama can chat with a free key.
+- **Gateway**: authenticated `/api/v1/providers` route.
+- **Verification rule**: a provider is marked "verified" only after a real
+  free-tier chat call succeeds with a real key; unverified providers are
+  labelled as such in the docs.
+
 ## Phases (each ends with verification evidence)
 
 1. **G1 Sign-in**: auth service routes, `github_accounts` model, encryption
@@ -39,11 +72,16 @@ Purely additive: no existing feature or route changes behaviour.
 3. **G3 Write path**: editor, diff view, branch + commit + PR.
 4. **G4 AI agent**: chat panel with tools (read_file, search, propose_edit)
    using the router; edits are proposals, never auto-applied.
-5. **G5 Hardening**: rate limits, error states, token revoke/disconnect,
+5. **P1 Providers**: per-user encrypted registry, gateway route, merged model
+   picker, settings UI, presets (OpenRouter, Gemini, Groq, Cerebras,
+   Mistral). Runs in parallel with G2/G3; each provider verified live.
+6. **G5 Hardening**: rate limits, error states, token revoke/disconnect,
    tests, docs.
 
 ## Needs from the owner
 
-Registering the OAuth app (client id + secret). Can be done through his
+Free API keys for live verification of each provider (OpenRouter, Google AI
+Studio, Groq, Cerebras, Mistral), or his go-ahead to create them through his
+signed-in browser session. And registering the OAuth app (client id + secret). Can be done through his
 signed-in GitHub session; callback URL depends on where the backend is
 deployed (localhost works for development).
