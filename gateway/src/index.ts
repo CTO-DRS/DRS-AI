@@ -133,7 +133,7 @@ if (STATIC_DIR && fs.existsSync(path.join(STATIC_DIR, 'index.html'))) {
   app.use(express.static(STATIC_DIR, { index: 'index.html', maxAge: '1h' }));
   // SPA fallback for client-side routes (/chat, /agents, /knowledge, ...).
   // API, WS and health paths fall through to their own handlers/404.
-  app.get('*', (req, res, next) => {
+  app.get('/*splat', (req, res, next) => {
     const p = req.path;
     if (
       p.startsWith('/api') ||

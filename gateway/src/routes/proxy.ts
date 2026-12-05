@@ -186,19 +186,20 @@ services.forEach((service) => {
     changeOrigin: service.changeOrigin,
     pathRewrite: service.pathRewrite,
     ws: service.ws || false,
-    onError: (err, req, res) => {
-      logger.error(`Proxy error for ${service.path}:`, err);
-      if (!res.headersSent) {
-        (res as any).status(503).json({
-          success: false,
-          error: {
-            code: 'SERVICE_UNAVAILABLE',
-            message: 'Service temporarily unavailable'
-          }
-        });
-      }
-    },
-    onProxyReq: (proxyReq, req, res) => {
+    on: {
+      error: (err, req, res: any) => {
+        logger.error(`Proxy error for ${service.path}:`, err);
+        if (!res.headersSent) {
+          (res as any).status(503).json({
+            success: false,
+            error: {
+              code: 'SERVICE_UNAVAILABLE',
+              message: 'Service temporarily unavailable'
+            }
+          });
+        }
+      },
+      proxyReq: (proxyReq, req: any, res) => {
       if (req.context?.requestId) {
         proxyReq.setHeader('X-Request-ID', req.context.requestId);
       }
@@ -231,8 +232,9 @@ services.forEach((service) => {
       }
       logger.debug(`Proxying request to ${service.target}${req.path}`);
     },
-    onProxyRes: (proxyRes, req, res) => {
-      proxyRes.headers['X-Gateway'] = 'DRS-VIP-AI';
+      proxyRes: (proxyRes, req, res) => {
+        proxyRes.headers['X-Gateway'] = 'DRS-VIP-AI';
+      }
     }
   });
 
