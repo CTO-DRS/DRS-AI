@@ -1,0 +1,49 @@
+# Deploy the frontend to Vercel on every push to main.
+#
+# One-time setup (see "Deploy to Vercel" in README.md):
+#   1. Import this repo at https://vercel.com/new (Vercel auto-detects the
+#      settings from vercel.json).
+#   2. Add these secrets to the repository
+#      (GitHub → Settings → Secrets and variables → Actions):
+#        VERCEL_TOKEN        – https://vercel.com/account/tokens
+#        VERCEL_ORG_ID       – Vercel project Settings → General
+#        VERCEL_PROJECT_ID   – Vercel project Settings → General
+#   3. (Optional) set the Actions variable VERCEL_DEMO_MODE=false to build the
+#      live site against a real backend instead of demo mode. Demo mode
+#      (full UI, canned answers, no backend) is the default.
+#
+# Until the three secrets exist, this workflow skips the deploy and stays green.
+
+name: Vercel Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to Vercel
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN_IS_SET: ${{ secrets.VERCEL_TOKEN != '' }}
+      VITE_DEMO_MODE: ${{ vars.VERCEL_DEMO_MODE || 'true' }}
+    # Skip silently until the one-time Vercel setup is done. Secrets cannot be
+    # referenced in `if` directly, hence the env indirection.
+    if: ${{ env.VERCEL_TOKEN_IS_SET == 'true' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel environment information
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build project artifacts
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy project artifacts
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

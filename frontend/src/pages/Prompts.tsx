@@ -35,7 +35,7 @@ export default function Prompts() {
     try {
       setIsLoading(true);
       const response = await promptsService.list();
-      setPrompts(unwrap(response)?.prompts || []);
+      setPrompts(unwrap<{ prompts?: Prompt[] }>(response)?.prompts || []);
     } catch {
       toast.error('Failed to load prompts');
     } finally {
@@ -56,8 +56,9 @@ export default function Prompts() {
       setName(''); setDescription(''); setTemplate('');
       setDialogOpen(false);
       await loadPrompts();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to create prompt');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(err.response?.data?.error?.message || 'Failed to create prompt');
     }
   };
 
@@ -75,7 +76,7 @@ export default function Prompts() {
       setRendering(prompt.id);
       const vars = renderVars[prompt.id] || {};
       const response = await promptsService.render(prompt.id, vars);
-      setRendered(prev => ({ ...prev, [prompt.id]: unwrap(response)?.rendered || '' }));
+      setRendered(prev => ({ ...prev, [prompt.id]: unwrap<{ rendered?: string }>(response)?.rendered || '' }));
     } catch {
       toast.error('Failed to render prompt');
     } finally {

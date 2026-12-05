@@ -192,6 +192,46 @@ open http://localhost:8080
 - **Admin Dashboard**: admin / admin
 - **Grafana**: admin / admin
 
+## ☁️ Deploy to Vercel
+
+You can publish the web UI to Vercel instead of running Docker. Without a backend, the site runs in **demo mode**: the full UI works and the chat answers with canned responses, so visitors can explore everything. Connect a real backend later by disabling demo mode and pointing the UI at your gateway.
+
+### One-command deploy
+
+```bash
+npx vercel --prod
+```
+
+Vercel reads [`vercel.json`](vercel.json): it builds `frontend/` and serves it as a static SPA. That's all the configuration needed.
+
+### Auto-deploy from GitHub (recommended)
+
+One-time setup, then every push to `main` deploys automatically:
+
+1. Go to [vercel.com/new](https://vercel.com/new) and sign in **with GitHub**.
+2. Import the `CTO-DRS/DRS-AI` repository. Vercel detects `vercel.json` automatically — no settings to change.
+3. Add the secrets the deploy workflow needs (GitHub repo → **Settings → Secrets and variables → Actions**):
+   - `VERCEL_TOKEN` — from [vercel.com/account/tokens](https://vercel.com/account/tokens)
+   - `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` — Vercel project → **Settings → General**
+4. Done. `.github/workflows/vercel-deploy.yml` skips itself until the secrets exist, then deploys every push to `main`.
+
+Demo mode is on by default for the Vercel build. To serve against a real backend, set the Actions variable `VERCEL_DEMO_MODE=false` and deploy the backend with Docker as above.
+
+### النشر على Vercel — خطوة بخطوة
+
+بدل الاعتماد على دوكر فقط، يمكن نشر واجهة المستخدم على Vercel مجانًا. بدون خادم خلفي تعمل الواجهة بوضع العرض التجريبي: كل الشاشات تعمل والدردشة ترد بإجابات جاهزة، فيستطيع الزائر تجربة كل شيء.
+
+الإعداد مرة واحدة فقط، وبعدها كل دفع (push) إلى فرع `main` ينشر تلقائيًا:
+
+1. افتح [vercel.com/new](https://vercel.com/new) وسجّل الدخول **بحساب GitHub**.
+2. اختر استيراد مستودع `CTO-DRS/DRS-AI`. سيتعرف Vercel تلقائيًا على ملف `vercel.json` دون أي إعدادات إضافية.
+3. أضف الأسرار المطلوبة في GitHub: صفحة المستودع ← **Settings → Secrets and variables → Actions**:
+   - `VERCEL_TOKEN` — من [vercel.com/account/tokens](https://vercel.com/account/tokens)
+   - `VERCEL_ORG_ID` و `VERCEL_PROJECT_ID` — من إعدادات المشروع في Vercel ← **Settings → General**
+4. انتهى. سير عمل `vercel-deploy.yml` يتخطى نفسه حتى تُضاف الأسرار، وبعدها ينشر كل دفع إلى `main` تلقائيًا.
+
+وضع العرض التجريبي مفعّل افتراضيًا في بناء Vercel. لتشغيل الواجهة مقابل خادم حقيقي لاحقًا، اضبط المتغير `VERCEL_DEMO_MODE=false` وشغّل الخلفية بدوكر كما في قسم البدء السريع.
+
 ## 📱 Termux Installation (Android)
 
 Run DRS AI on your Android device without root access!

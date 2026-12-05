@@ -15,6 +15,7 @@ import {
   setApiUrlSource,
 } from '@/services/apiUrl';
 import { useT } from '@/i18n';
+import { DEMO_MODE } from '@/services/demoMode';
 import { Check, Globe, Loader2, RefreshCw, Server } from 'lucide-react';
 
 /**
@@ -26,6 +27,12 @@ import { Check, Globe, Loader2, RefreshCw, Server } from 'lucide-react';
  * address and its source are persisted to localStorage.
  */
 export default function ServerGate({ children }: { children: ReactNode }) {
+  // Demo mode needs no backend: skip the connection screen entirely.
+  if (DEMO_MODE) return <>{children}</>;
+  return <ServerGateInner>{children}</ServerGateInner>;
+}
+
+function ServerGateInner({ children }: { children: ReactNode }) {
   const t = useT();
   const [status, setStatus] = useState<'checking' | 'ok' | 'down'>('checking');
   const [mode, setMode] = useState<'docker' | 'custom'>(() =>

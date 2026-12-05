@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getApiUrl } from './apiUrl';
+import { DEMO_MODE, demoAdapter } from './demoMode';
 
 // Shared base URL — runtime-configurable (see apiUrl.ts). Consumers that need
 // the raw URL (SSE fetch, WebSocket derivation) should call getApiUrl().
@@ -11,6 +12,10 @@ const api = axios.create({
     'Content-Type': 'application/json'
   }
 });
+
+if (DEMO_MODE) {
+  api.defaults.adapter = demoAdapter;
+}
 
 api.interceptors.request.use((config) => {
   const tokens = localStorage.getItem('tokens');
@@ -33,7 +38,10 @@ api.interceptors.response.use(
 );
 
 // Helper: unwrap the standard {success, data} envelope
-export const unwrap = (response: any) => response.data?.data ?? response.data;
+export const unwrap = <T = unknown>(response: { data?: unknown }): T => {
+  const data = response.data as { data?: T } | undefined;
+  return (data?.data ?? data) as T;
+};
 
 export const authService = {
   login: (email: string, password: string, twoFactorCode?: string) =>
@@ -186,7 +194,7 @@ export const promptsService = {
   get: (id: string) => api.get(`/memory/prompts/${id}`),
   create: (data: { name: string; template: string; description?: string; variables?: string[] }) =>
     api.post('/memory/prompts', data),
-  update: (id: string, data: any) => api.put(`/memory/prompts/${id}`, data),
+  update: (id: string, data: Record<string, unknown>) => api.put(`/memory/prompts/${id}`, data),
   remove: (id: string) => api.delete(`/memory/prompts/${id}`),
   render: (id: string, variables: Record<string, string>) =>
     api.post(`/memory/prompts/${id}/render`, { variables })

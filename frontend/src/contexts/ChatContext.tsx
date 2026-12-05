@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { Message, Conversation, Model } from '@/types';
 import { chatService, getApiUrl } from '@/services/api';
+import { DEMO_MODE, demoStreamChat } from '@/services/demoMode';
 import { toast } from 'sonner';
 import { useT } from '@/i18n';
 
@@ -145,6 +146,26 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         flushTimer = setTimeout(flush, FLUSH_MS);
       }
     };
+
+    if (DEMO_MODE) {
+      setIsStreaming(true);
+      await new Promise<void>((resolve) => {
+        demoStreamChat(
+          { model: 'demo-assistant', messages: history },
+          (data) => {
+            if (!data.done) queueDelta(data.message?.content || '');
+          },
+          () => {
+            if (flushTimer) { clearTimeout(flushTimer); }
+            flush();
+            abortRef.current = null;
+            setIsStreaming(false);
+            resolve();
+          }
+        );
+      });
+      return 'ok';
+    }
 
     try {
       const response = await fetch(`${getApiUrl()}/chat`, {
