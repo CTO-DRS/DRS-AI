@@ -65,6 +65,8 @@ export default function Chat() {
   }, []);
 
   useEffect(() => {
+    // Only autoscroll during a conversation; the empty hero should stay at the top.
+    if (messages.length === 0) return;
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
@@ -287,7 +289,7 @@ export default function Chat() {
         </div>
 
         {/* Messages */}
-        <ScrollArea className="flex-1 p-2 md:p-4">
+        <ScrollArea className="flex-1 p-2 md:p-4 max-md:[&>[data-radix-scroll-area-viewport]]:!overflow-visible">
           <div className="space-y-4 max-w-3xl mx-auto">
             {messages.length === 0 && (
               <div className="relative text-center py-16 overflow-hidden rounded-3xl">
@@ -322,9 +324,9 @@ export default function Chat() {
                   <div className="absolute -top-24 start-1/4 w-72 h-72 rounded-full bg-violet-600/20 blur-3xl" style={{ animation: 'drs-aurora 14s ease-in-out infinite' }} />
                   <div className="absolute -bottom-24 end-1/4 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl" style={{ animation: 'drs-aurora 18s ease-in-out infinite reverse' }} />
                 </div>
-                <div className="relative flex flex-col sm:flex-row items-center gap-2 sm:gap-8 mb-6 drs-fade-up" style={{ animationDelay: '0.05s' }}>
-                  <RobotMascot className="w-36 h-32 sm:w-48 sm:h-44 shrink-0" />
-                  <div className="text-center sm:text-start">
+                <div className="relative flex flex-row items-center gap-4 sm:gap-8 mb-6 drs-fade-up" style={{ animationDelay: '0.05s' }}>
+                  <RobotMascot className="w-24 h-[88px] sm:w-48 sm:h-44 shrink-0" />
+                  <div className="text-start flex-1 min-w-0">
                     <h3 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
                       {t('chat.emptyWelcome')} 👋
                     </h3>
@@ -350,21 +352,21 @@ export default function Chat() {
                 <p className="relative w-full max-w-xl text-start text-sm font-semibold mb-2 flex items-center gap-1.5 drs-fade-up" style={{ animationDelay: '0.18s' }}>
                   <Zap className="w-4 h-4 text-violet-300" /> {t('chat.quickStart')}
                 </p>
-                <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl drs-fade-up" style={{ animationDelay: '0.2s' }}>
+                <div className="relative grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-xl drs-fade-up" style={{ animationDelay: '0.2s' }}>
                   {suggestions.map((s) => (
                     <button
                       key={s.text}
                       onClick={() => setInput(s.text)}
-                      className="group flex items-center gap-3 text-start px-4 py-3 rounded-2xl border border-violet-500/25 bg-gradient-to-r from-violet-950/40 to-cyan-950/30 backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(139,92,246,0.25),0_0_24px_-12px_rgba(34,211,238,0.5)] hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all duration-200"
+                      className="group flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 text-start px-3.5 py-3 sm:px-4 rounded-2xl border border-violet-500/25 bg-gradient-to-r from-violet-950/40 to-cyan-950/30 backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(139,92,246,0.25),0_0_24px_-12px_rgba(34,211,238,0.5)] hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all duration-200"
                     >
                       <span className={`w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br ${s.chip} flex items-center justify-center`}>
                         <s.icon className="w-5 h-5" />
                       </span>
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-sm font-semibold truncate">{s.text}</span>
-                        <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>
+                      <span className="w-full sm:flex-1 min-w-0">
+                        <span className="block text-[13px] sm:text-sm font-semibold leading-snug break-words">{s.text}</span>
+                        <span className="block text-[11px] sm:text-xs text-muted-foreground truncate">{s.sub}</span>
                       </span>
-                      <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-cyan-300 transition-colors rtl:rotate-180" />
+                      <ChevronRight className="hidden sm:block w-4 h-4 text-muted-foreground group-hover:text-cyan-300 transition-colors rtl:rotate-180 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -472,7 +474,7 @@ export default function Chat() {
         </ScrollArea>
 
         {/* Input — multiline (Shift+Enter for newline, Enter to send) + voice */}
-        <div className="p-2 md:p-4 border-t border-border">
+        <div className="p-2 md:p-4 border-t border-border max-md:sticky max-md:bottom-0 max-md:bg-background max-md:z-10">
           <div className="max-w-3xl mx-auto flex gap-2 items-end">
             <Textarea
               ref={textareaRef}
@@ -489,7 +491,7 @@ export default function Chat() {
               variant={isRecording ? 'destructive' : 'outline'}
               title={isRecording ? t('chat.recording') : t('chat.voiceInput')}
               aria-label={isRecording ? t('chat.recording') : t('chat.voiceInput')}
-              className={`h-11 ${isRecording ? 'animate-pulse' : ''}`}
+              className={`h-11 w-11 shrink-0 ${isRecording ? 'animate-pulse' : ''}`}
               disabled={isLoading}
             >
               <Mic className="w-4 h-4" />
@@ -500,7 +502,7 @@ export default function Chat() {
                 variant="destructive"
                 title={t('chat.stop')}
                 aria-label={t('chat.stop')}
-                className="h-11"
+                className="h-11 w-11 shrink-0"
               >
                 <Square className="w-4 h-4" />
               </Button>
@@ -510,7 +512,7 @@ export default function Chat() {
                 disabled={isLoading || !input.trim()}
                 title={t('chat.sendMessage')}
                 aria-label={t('chat.sendMessage')}
-                className="h-11"
+                className="h-11 w-11 shrink-0"
               >
                 <Send className="w-4 h-4" />
               </Button>
