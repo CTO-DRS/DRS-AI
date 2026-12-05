@@ -3,7 +3,7 @@
  * Handles Git operations with security verification
  */
 
-import simpleGit, { SimpleGit } from 'simple-git';
+import { simpleGit, SimpleGit } from 'simple-git';
 import { v4 as uuidv4 } from 'uuid';
 import { createLogger } from '../utils/logger';
 import { SecurityScanner } from './SecurityScanner';

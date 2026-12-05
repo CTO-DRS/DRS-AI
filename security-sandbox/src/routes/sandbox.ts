@@ -24,7 +24,7 @@ const CreateSandboxSchema = z.object({
   timeout: z.number().min(1000).max(3600000).optional(),
   readonlyRootfs: z.boolean().optional(),
   capabilities: z.array(z.string()).optional(),
-  env: z.record(z.string()).optional(),
+  env: z.record(z.string(), z.string()).optional(),
   workdir: z.string().optional()
 });
 

@@ -19,7 +19,7 @@ const SearchSchema = z.object({
   query: z.string().min(1).max(10000),
   limit: z.number().min(1).max(100).optional().default(10),
   searchType: z.enum(['hybrid', 'vector', 'fulltext']).optional().default('hybrid'),
-  filter: z.record(z.any()).optional()
+  filter: z.record(z.string(), z.any()).optional()
 });
 
 const IndexSchema = z.object({
@@ -27,7 +27,7 @@ const IndexSchema = z.object({
   title: z.string().optional(),
   source: z.string().optional(),
   sourceType: z.string().optional(),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
   autoTag: z.boolean().optional().default(true)
 });
 
