@@ -16,6 +16,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string, twoFactorCode?: string) => Promise<void>;
+  loginWithFirebase: (idToken: string) => Promise<void>;
   loginWithGithub: (code: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
@@ -77,6 +78,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const loginWithFirebase = async (idToken: string) => {
+    try {
+      const response = await authService.firebaseLogin(idToken);
+      // Same envelope as login: { success, data: { user, tokens } }
+      const { user, tokens } = response.data?.data ?? {};
+
+      localStorage.setItem('tokens', JSON.stringify(tokens));
+      setUser(user);
+      toast.success('Welcome back!');
+    } catch (error) {
+      const err = error as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(err.response?.data?.error?.message || 'Google sign-in failed');
+      throw error;
+    }
+  };
+
   const logout = async () => {
     try {
       await authService.logout();
@@ -129,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       login,
       loginWithGithub,
+      loginWithFirebase,
       register,
       logout,
       refreshToken

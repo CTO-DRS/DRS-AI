@@ -55,7 +55,9 @@ export const authService = {
   setup2FA: () => api.post('/auth/2fa/setup'),
   verify2FA: (code: string) => api.post('/auth/2fa/verify', { code }),
   githubConfig: () => api.get('/auth/github/config'),
-  githubExchange: (code: string) => api.post('/auth/github/exchange', { code })
+  githubExchange: (code: string) => api.post('/auth/github/exchange', { code }),
+  firebaseConfig: () => api.get('/auth/firebase/config'),
+  firebaseLogin: (idToken: string) => api.post('/auth/firebase', { idToken })
 };
 
 // GitHub workspace (read): repos, branches, tree, file contents.
