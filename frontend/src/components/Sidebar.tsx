@@ -11,7 +11,8 @@ import {
   Shield,
   Sparkles,
   Users,
-  BookMarked
+  BookMarked,
+  FolderGit2
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useT } from '@/i18n';
@@ -22,6 +23,7 @@ const navItems = [
   { path: '/prompts', icon: BookMarked, labelKey: 'nav.prompts' },
   { path: '/knowledge', icon: BookOpen, labelKey: 'nav.knowledge' },
   { path: '/projects', icon: FolderOpen, labelKey: 'nav.projects' },
+  { path: '/workspace', icon: FolderGit2, labelKey: 'nav.workspace' },
   { path: '/files', icon: FileText, labelKey: 'nav.files' },
   { path: '/voice', icon: Mic, labelKey: 'nav.voice' },
   { path: '/models', icon: Cpu, labelKey: 'nav.models' },

@@ -28,6 +28,7 @@ const Analytics = lazy(() => import('@/pages/Analytics'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const AdminDashboard = lazy(() => import('@/pages/AdminDashboard'));
 const Prompts = lazy(() => import('@/pages/Prompts'));
+const Workspace = lazy(() => import('@/pages/Workspace'));
 
 function PageFallback() {
   return (
@@ -87,6 +88,9 @@ function App() {
                   } />
                   <Route path="prompts" element={
                     <Suspense fallback={<PageFallback />}><Prompts /></Suspense>
+                  } />
+                  <Route path="workspace" element={
+                    <Suspense fallback={<PageFallback />}><Workspace /></Suspense>
                   } />
                   <Route path="admin" element={
                     <Suspense fallback={<PageFallback />}><AdminDashboard /></Suspense>

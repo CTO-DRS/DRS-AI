@@ -58,6 +58,21 @@ export const authService = {
   githubExchange: (code: string) => api.post('/auth/github/exchange', { code })
 };
 
+// GitHub workspace (read): repos, branches, tree, file contents.
+export const workspaceService = {
+  listRepos: () => api.get('/auth/github/workspace/repos'),
+  listBranches: (owner: string, repo: string) =>
+    api.get(`/auth/github/workspace/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`),
+  listContents: (owner: string, repo: string, path: string, ref?: string) =>
+    api.get(`/auth/github/workspace/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`, {
+      params: { path, ref }
+    }),
+  readFile: (owner: string, repo: string, path: string, ref?: string) =>
+    api.get(`/auth/github/workspace/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`, {
+      params: { path, ref, type: 'file' }
+    })
+};
+
 export const chatService = {
   getModels: () => api.get('/models'),
   pullModel: (name: string) => api.post('/models/pull', { name }),
