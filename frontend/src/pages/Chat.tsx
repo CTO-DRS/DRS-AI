@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Progress } from '@/components/ui/progress';
+import { Link } from 'react-router-dom';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useChat } from '@/contexts/ChatContext';
 import { useT } from '@/i18n';
@@ -33,6 +35,7 @@ export default function Chat() {
     isStreaming,
     selectedModel,
     availableModels,
+    pulling,
     loadConversations,
     loadConversation,
     sendMessage,
@@ -267,6 +270,31 @@ export default function Chat() {
           <div className="space-y-4 max-w-3xl mx-auto">
             {messages.length === 0 && (
               <div className="text-center py-12">
+                {availableModels.length === 0 && (
+                  <div className="mb-6 mx-auto max-w-sm rounded-lg border border-border bg-card p-4 text-sm">
+                    {Object.keys(pulling).length > 0 ? (
+                      <div className="space-y-2 text-start">
+                        <div className="flex items-center gap-2">
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                          <span className="truncate">{t('chat.pullingModel')} {Object.keys(pulling)[0]}</span>
+                        </div>
+                        <Progress
+                          value={(() => {
+                            const p = Object.values(pulling)[0];
+                            return p?.completed && p?.total ? Math.round((p.completed / p.total) * 100) : undefined;
+                          })()}
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-3">
+                        <p className="text-muted-foreground">{t('chat.noModelHint')}</p>
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to="/models">{t('chat.goToModels')}</Link>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
                 <Bot className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
                 <h3 className="text-lg font-medium">{t('chat.emptyTitle')}</h3>
                 <p className="text-muted-foreground mt-2">

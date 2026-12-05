@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Message, Conversation, Model } from '@/types';
 import { chatService, getApiUrl } from '@/services/api';
 import { DEMO_MODE, demoStreamChat } from '@/services/demoMode';
@@ -14,6 +14,8 @@ interface ChatContextType {
   isStreaming: boolean;
   selectedModel: string;
   availableModels: Model[];
+  /** Models currently being pulled server-side (first boot auto-pull). */
+  pulling: Record<string, { status: string; completed?: number; total?: number }>;
   loadConversations: () => Promise<void>;
   loadConversation: (id: string) => Promise<void>;
   sendMessage: (content: string) => Promise<void>;
@@ -48,6 +50,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [selectedModel, setSelectedModel] = useState('llama3.2');
   const [availableModels, setAvailableModels] = useState<Model[]>([]);
+  const [pulling, setPulling] = useState<Record<string, { status: string; completed?: number; total?: number }>>({});
 
   const abortRef = useRef<AbortController | null>(null);
   const isStreamingRef = useRef(false);
@@ -59,6 +62,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       // response.data.models read undefined and crashed the page.
       const models = response.data?.data?.models ?? response.data?.models ?? [];
       setAvailableModels(models);
+      setPulling(response.data?.data?.pulling ?? {});
       // Auto-select an installed model when the saved/default one is missing
       // on this Ollama host (default 'llama3.2' need not exist) — otherwise
       // every send fails server-side with CHAT_FAILED.
@@ -69,6 +73,15 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       toast.error(t('chat.loadModelsFailed'));
     }
   };
+
+  // Poll while a model pull is running so the chat notices when it lands.
+  const pullingCount = Object.keys(pulling).length;
+  useEffect(() => {
+    if (pullingCount === 0) return;
+    const timer = setInterval(loadModels, 3000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pullingCount]);
 
   const loadConversations = async () => {
     try {
@@ -390,6 +403,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       isStreaming,
       selectedModel,
       availableModels,
+      pulling,
       loadConversations,
       loadConversation,
       sendMessage,
