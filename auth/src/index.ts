@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 import githubRoutes from './routes/github';
+import githubWorkspaceRoutes from './routes/githubWorkspace';
 import { testConnection, syncDatabase } from './database';
 import authRoutes from './routes/auth';
 import apiKeyRoutes from './routes/apiKeys';
@@ -37,6 +38,7 @@ app.get('/health', async (req, res) => {
 
 // Routes
 app.use('/github', githubRoutes);
+app.use('/github', githubWorkspaceRoutes);
 app.use('/', authRoutes);
 app.use('/apikeys', apiKeyRoutes);
 

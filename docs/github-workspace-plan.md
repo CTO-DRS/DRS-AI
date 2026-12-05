@@ -132,7 +132,11 @@ chosen alternative, never silently to another account's key.
    (login -> authorize -> callback -> exchange -> signed-in chat) verified
    with headless Chrome screenshots.
 2. **G2 Read workspace**: service + gateway route + Workspace page (repo list,
-   branch picker, file tree, file viewer).
+   branch picker, file tree, file viewer). **BACKEND DONE (Dec 5)**: workspace
+   endpoints live in the auth service under `/auth/github/workspace/*` (repos,
+   branches, directory listing, file read) so token handling stays in one
+   service; verified end to end with 2 e2e tests through the gateway against
+   the mock GitHub. Frontend page still open.
 3. **G3 Write path**: editor, diff view, branch + commit + PR.
 4. **G4 AI agent**: the integration point above: agent panel on the repo,
    model from the unified picker, tool loop through the router, diffs,

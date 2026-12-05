@@ -83,7 +83,7 @@ export const createRateLimiter = (options: {
 
 export const defaultRateLimiter = createRateLimiter({
   windowMs: 60 * 1000, // 1 minute
-  max: 100,
+  max: Number(process.env.GATEWAY_RATE_LIMIT_MAX) || 100,
   keyPrefix: 'gateway'
 });
 

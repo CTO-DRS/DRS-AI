@@ -25,6 +25,34 @@ http.createServer((req, res) => {
     const [, id, login, email, verified] = Buffer.from(tok, 'hex').toString().split(':');
     if (req.url === '/user') return send({ id: Number(id), login, avatar_url: 'https://example.invalid/a.png' });
     if (req.url === '/user/emails') return send(email === 'none' ? [] : [{ email, primary: true, verified: verified === '1' }]);
+    if (req.url.startsWith('/user/repos')) {
+      return send([
+        { id: 1001, name: 'demo-app', full_name: `${login}/demo-app`, private: false, default_branch: 'main', description: 'Demo app', updated_at: '2026-12-01T00:00:00Z', language: 'TypeScript' },
+        { id: 1002, name: 'notes', full_name: `${login}/notes`, private: true, default_branch: 'main', description: null, updated_at: '2026-11-20T00:00:00Z', language: null }
+      ]);
+    }
+    const branchesM = req.url.match(/^\/repos\/([^/]+)\/([^/]+)\/branches/);
+    if (branchesM) {
+      return send([
+        { name: 'main', commit: { sha: 'abc123main' }, protected: true },
+        { name: 'dev', commit: { sha: 'def456dev' }, protected: false }
+      ]);
+    }
+    const contentsM = req.url.match(/^\/repos\/([^/]+)\/([^/]+)\/contents\/?([^?]*)/);
+    if (contentsM) {
+      const p = decodeURIComponent(contentsM[3] || '');
+      if (p === '' || p === 'src') {
+        const entries = p === '' ? [
+          { name: 'src', path: 'src', type: 'dir', size: 0, sha: 'd1' },
+          { name: 'README.md', path: 'README.md', type: 'file', size: 12, sha: 'f1' }
+        ] : [
+          { name: 'index.ts', path: 'src/index.ts', type: 'file', size: 18, sha: 'f2' }
+        ];
+        return send(entries);
+      }
+      const text = p === 'README.md' ? '# demo readme' : 'export const x = 1;';
+      return send({ name: p.split('/').pop(), path: p, type: 'file', size: text.length, sha: 'f9', content: Buffer.from(text).toString('base64') });
+    }
     send({ message: 'Not Found' }, 404);
   });
 }).listen(process.env.PORT || 4300, '127.0.0.1', () => console.log('mock github up'));
