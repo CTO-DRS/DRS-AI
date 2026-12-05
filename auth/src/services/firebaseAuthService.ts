@@ -22,10 +22,10 @@ class FirebaseAuthService {
   private app: App | null = null;
 
   isConfigured(): boolean {
-    if (!process.env.FIREBASE_PROJECT_ID) return false;
-    if (process.env.FIREBASE_AUTH_EMULATOR_HOST) return true; // e2e/dev
-    if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) return true;
-    return Boolean(process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY);
+    // verifyIdToken only needs the project ID: signature verification uses
+    // Google's public certs, no service account required. A service account
+    // (JSON or email+key) is only needed for privileged admin calls.
+    return Boolean(process.env.FIREBASE_PROJECT_ID);
   }
 
   clientConfig(): { enabled: boolean; apiKey?: string; authDomain?: string; projectId?: string; appId?: string } {
@@ -46,18 +46,21 @@ class FirebaseAuthService {
       this.app = initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID });
       return this.app;
     }
-    let credential: Parameters<typeof initializeApp>[0] extends { credential?: infer C } ? C : never;
     if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
       const json = JSON.parse(Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_JSON, 'base64').toString('utf8'));
-      credential = cert(json);
-    } else {
-      credential = cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n')
+      this.app = initializeApp({ credential: cert(json) });
+    } else if (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
+      this.app = initializeApp({
+        credential: cert({
+          projectId: process.env.FIREBASE_PROJECT_ID,
+          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+          privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n')
+        })
       });
+    } else {
+      // No service account: public-cert ID token verification only.
+      this.app = initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID });
     }
-    this.app = initializeApp({ credential });
     return this.app;
   }
 
