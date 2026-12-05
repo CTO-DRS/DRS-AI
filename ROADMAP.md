@@ -27,7 +27,7 @@ A new user can:
 
 - [x] Fresh-deploy path audit and fixes: `.env.example` completeness, minio registry move
 - [x] First-boot model pull: router auto-pulls the default Ollama model in the background on startup (`OLLAMA_AUTO_PULL=false` to disable)
-- [ ] Dependabot triage: 29 open PRs (uuid/glob security groups, express 5, helmet 8, jose 6, eslint 10, mobile majors); verify each locally before merge
+- [x] Dependabot triage: 29 PRs resolved - uuid 14/glob 15 + node:18 images retired, express 5, helmet 8, jose 6, eslint 10, typescript 6, recharts 3, CI actions; 4 mobile majors deferred to a coordinated Expo SDK upgrade
 
 ## Next (by impact)
 
@@ -37,6 +37,8 @@ A new user can:
 
 ## Later
 
+- [ ] Expo SDK upgrade for mobile-app (51 -> current): unblocks reanimated 4, gesture-handler 3, react-navigation 7, expo-av 16 (needs a native build pass)
+- [ ] PR #91 (OpenDrSai agent capabilities merge) - needs a dedicated review
 - [ ] CI in GitHub Actions once billing is re-enabled (build + lint + smoke per service)
 - [ ] Release packaging: versioned images instead of local builds
 - [ ] Mobile app (React Native) parity with the web chat
