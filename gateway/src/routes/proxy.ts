@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import { verifyToken } from '../middleware/auth';
 import { createRateLimiter } from '../middleware/rateLimiter';
@@ -251,7 +251,7 @@ const services: ServiceConfig[] = [
 ];
 
 services.forEach((service) => {
-  const middlewares: any[] = [];
+  const middlewares: RequestHandler[] = [];
 
   if (service.rateLimit) {
     middlewares.push(createRateLimiter(service.rateLimit));
@@ -267,10 +267,11 @@ services.forEach((service) => {
     pathRewrite: service.pathRewrite,
     ws: service.ws || false,
     on: {
-      error: (err, req, res: any) => {
+      error: (err, _req, res) => {
         logger.error(`Proxy error for ${service.path}:`, err);
-        if (!res.headersSent) {
-          (res as any).status(503).json({
+        const response = res as unknown as Response;
+        if (!response.headersSent) {
+          response.status(503).json({
             success: false,
             error: {
               code: 'SERVICE_UNAVAILABLE',
@@ -279,7 +280,8 @@ services.forEach((service) => {
           });
         }
       },
-      proxyReq: (proxyReq, req: any, res) => {
+      proxyReq: (proxyReq, rawReq, _res) => {
+      const req = rawReq as unknown as Request;
       if (req.context?.requestId) {
         proxyReq.setHeader('X-Request-ID', req.context.requestId);
       }
@@ -312,7 +314,7 @@ services.forEach((service) => {
       }
       logger.debug(`Proxying request to ${service.target}${req.path}`);
     },
-      proxyRes: (proxyRes, req, res) => {
+      proxyRes: (proxyRes, _req, _res) => {
         proxyRes.headers['X-Gateway'] = 'DRS-VIP-AI';
       }
     }

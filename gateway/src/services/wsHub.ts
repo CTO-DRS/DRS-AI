@@ -82,9 +82,9 @@ export class WsHub {
     if (token) this.authenticate(ws, token);
 
     ws.on('message', (data) => {
-      let msg: any;
+      let msg: { type?: string; [key: string]: unknown };
       try {
-        msg = JSON.parse(data.toString());
+        msg = JSON.parse(data.toString()) as { type?: string };
       } catch {
         this.send(ws, { type: 'error', message: 'Invalid JSON' });
         return;
@@ -92,7 +92,7 @@ export class WsHub {
 
       switch (msg.type) {
         case 'auth':
-          this.authenticate(ws, msg.token);
+          if (typeof msg.token === 'string') this.authenticate(ws, msg.token);
           break;
         case 'ping':
           this.send(ws, { type: 'pong', ts: new Date().toISOString() });
@@ -117,7 +117,7 @@ export class WsHub {
 
   private authenticate(ws: AuthedSocket, token: string): void {
     try {
-      const payload = jwt.verify(token, JWT_SECRET) as any;
+      const payload = jwt.verify(token, JWT_SECRET) as { userId?: string };
       ws.userId = payload.userId;
       if (!this.clientsByUser.has(ws.userId!)) {
         this.clientsByUser.set(ws.userId!, new Set());
@@ -131,9 +131,9 @@ export class WsHub {
   }
 
   private dispatch(raw: string): void {
-    let event: any;
+    let event: { userId?: string; [key: string]: unknown };
     try {
-      event = JSON.parse(raw);
+      event = JSON.parse(raw) as { userId?: string };
     } catch {
       return;
     }
@@ -151,7 +151,7 @@ export class WsHub {
     }
   }
 
-  private send(ws: WebSocket, payload: Record<string, any>): void {
+  private send(ws: WebSocket, payload: Record<string, unknown>): void {
     this.sendRaw(ws, JSON.stringify(payload));
   }
 

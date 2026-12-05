@@ -25,13 +25,13 @@ export interface ServiceConfig {
   };
 }
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: {
     code: string;
     message: string;
-    details?: any;
+    details?: unknown;
   };
   meta?: {
     requestId: string;
@@ -44,6 +44,6 @@ export interface LogEntry {
   level: 'info' | 'warn' | 'error' | 'debug';
   message: string;
   context: RequestContext;
-  metadata?: any;
+  metadata?: unknown;
   timestamp: Date;
 }

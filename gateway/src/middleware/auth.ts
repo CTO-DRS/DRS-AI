@@ -28,6 +28,7 @@ declare global {
   namespace Express {
     interface Request {
       user?: User;
+      apiScopes?: string[];
     }
   }
 }
@@ -72,7 +73,7 @@ async function validateApiKeyWithAuth(key: string): Promise<ApiKeyValidation> {
     if (!response.ok) {
       return { valid: false, reason: `Auth service HTTP ${response.status}` };
     }
-    const body: any = await response.json();
+    const body = (await response.json()) as { data?: ApiKeyValidation };
     const value: ApiKeyValidation = body?.data || { valid: false, reason: 'Malformed response' };
 
     // Cache both hits and misses (misses shorter)
@@ -87,8 +88,8 @@ async function validateApiKeyWithAuth(key: string): Promise<ApiKeyValidation> {
       }
     }
     return value;
-  } catch (error: any) {
-    logger.error('API key validation failed:', error.message);
+  } catch (error) {
+    logger.error('API key validation failed:', error instanceof Error ? error.message : String(error));
     return { valid: false, reason: 'Auth service unreachable' };
   }
 }
@@ -117,7 +118,7 @@ export const verifyToken = async (req: Request, res: Response, next: NextFunctio
       role: validation.role || 'user',
       permissions: validation.permissions || []
     };
-    (req as any).apiScopes = validation.scopes;
+    req.apiScopes = validation.scopes;
     return next();
   }
 

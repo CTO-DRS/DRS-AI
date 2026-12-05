@@ -1,15 +1,8 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { type Store } from 'express-rate-limit';
 import Redis from 'ioredis';
 import logger from '../utils/logger';
 
 const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
-
-interface RateLimitInfo {
-  limit: number;
-  current: number;
-  remaining: number;
-  resetTime?: Date;
-}
 
 export const createRateLimiter = (options: {
   windowMs?: number;
@@ -54,7 +47,7 @@ export const createRateLimiter = (options: {
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator: (req) => {
-      const userId = (req as any).user?.id || 'anonymous';
+      const userId = req.user?.id || 'anonymous';
       return `${keyPrefix}:${userId}:${req.ip}`;
     },
     handler: (req, res) => {
@@ -67,7 +60,7 @@ export const createRateLimiter = (options: {
         }
       });
     },
-    store: store as any
+    store: store as unknown as Store
   });
 };
 

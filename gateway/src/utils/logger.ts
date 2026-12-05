@@ -2,7 +2,7 @@ import winston from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 import path from 'path';
 
-const { combine, timestamp, json, errors, printf } = winston.format;
+const { combine, timestamp, json, printf } = winston.format;
 
 // JSON.stringify throws on circular structures (e.g. raw axios/node http
 // errors). A throw inside printf aborts the log call and can mask the real
