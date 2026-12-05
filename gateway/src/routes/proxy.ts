@@ -10,7 +10,7 @@ interface ServiceConfig {
   path: string;
   target: string;
   changeOrigin: boolean;
-  pathRewrite: { [key: string]: string };
+  pathRewrite?: { [key: string]: string };
   requiresAuth: boolean;
   rateLimit?: {
     windowMs: number;
@@ -24,7 +24,6 @@ const services: ServiceConfig[] = [
     path: '/api/v1/auth',
     target: process.env.AUTH_SERVICE_URL || 'http://localhost:3001',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/auth': '' },
     requiresAuth: false,
     rateLimit: {
       windowMs: 15 * 60 * 1000, // 15 minutes
@@ -35,7 +34,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/models',
     target: process.env.ROUTER_SERVICE_URL || 'http://localhost:3002',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/models': '/models' },
+    pathRewrite: { '^/': '/models/' },
     requiresAuth: true,
     rateLimit: {
       windowMs: 60 * 1000,
@@ -46,7 +45,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/chat',
     target: process.env.ROUTER_SERVICE_URL || 'http://localhost:3002',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/chat': '/chat' },
+    pathRewrite: { '^/': '/chat/' },
     requiresAuth: true,
     ws: true
   },
@@ -54,7 +53,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/agents',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/agents': '/agents' },
+    pathRewrite: { '^/': '/agents/' },
     requiresAuth: true
   },
   // ===== Agent Teams (multi-agent orchestration) =====
@@ -62,7 +61,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/teams',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/teams': '/teams' },
+    pathRewrite: { '^/': '/teams/' },
     requiresAuth: true
   },
   // ===== Tool registry / function calling =====
@@ -70,42 +69,42 @@ const services: ServiceConfig[] = [
     path: '/api/v1/agent-tools',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/agent-tools': '/tools' },
+    pathRewrite: { '^/': '/tools/' },
     requiresAuth: true
   },
   {
     path: '/api/v1/tasks',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/tasks': '/tasks' },
+    pathRewrite: { '^/': '/tasks/' },
     requiresAuth: true
   },
   {
     path: '/api/v1/teams',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/teams': '/teams' },
+    pathRewrite: { '^/': '/teams/' },
     requiresAuth: true
   },
   {
     path: '/api/v1/plans',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/plans': '/plans' },
+    pathRewrite: { '^/': '/plans/' },
     requiresAuth: true
   },
   {
     path: '/api/v1/approvals',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/approvals': '/approvals' },
+    pathRewrite: { '^/': '/approvals/' },
     requiresAuth: true
   },
   {
     path: '/api/v1/mcp',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/mcp': '/mcp' },
+    pathRewrite: { '^/': '/mcp/' },
     requiresAuth: true
   },
   {
@@ -114,7 +113,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/knowledge',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/knowledge': '/memory' },
+    pathRewrite: { '^/': '/memory/' },
     requiresAuth: true
   },
   {
@@ -122,7 +121,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/tools',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/tools': '/tools' },
+    pathRewrite: { '^/': '/tools/' },
     requiresAuth: true
   },
   {
@@ -130,14 +129,13 @@ const services: ServiceConfig[] = [
     path: '/api/v1/a2a',
     target: process.env.ORCHESTRATOR_URL || 'http://localhost:3003',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/a2a': '/a2a' },
+    pathRewrite: { '^/': '/a2a/' },
     requiresAuth: true
   },
   {
     path: '/api/v1/skills',
     target: process.env.SKILLS_SERVICE_URL || 'http://localhost:3044',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/skills': '' },
     requiresAuth: true
   },
   {
@@ -145,7 +143,6 @@ const services: ServiceConfig[] = [
     path: '/api/skills',
     target: process.env.SKILLS_SERVICE_URL || 'http://localhost:3044',
     changeOrigin: true,
-    pathRewrite: { '^/api/skills': '' },
     requiresAuth: false,
     rateLimit: {
       windowMs: 60 * 1000,
@@ -156,28 +153,24 @@ const services: ServiceConfig[] = [
     path: '/api/v1/memory',
     target: process.env.MEMORY_SERVICE_URL || 'http://localhost:3004',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/memory': '' },
     requiresAuth: true
   },
   {
     path: '/api/v1/files',
     target: process.env.FILES_SERVICE_URL || 'http://localhost:3005',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/files': '' },
     requiresAuth: true
   },
   {
     path: '/api/v1/voice',
     target: process.env.VOICE_SERVICE_URL || 'http://localhost:3006',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/voice': '' },
     requiresAuth: true
   },
   {
     path: '/api/v1/admin',
     target: process.env.ADMIN_SERVICE_URL || 'http://localhost:3007',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/admin': '' },
     requiresAuth: true,
     rateLimit: {
       windowMs: 60 * 1000,
@@ -189,7 +182,6 @@ const services: ServiceConfig[] = [
     path: '/api/openai',
     target: process.env.ROUTER_SERVICE_URL || 'http://localhost:3002',
     changeOrigin: true,
-    pathRewrite: { '^/api/openai': '' },
     requiresAuth: true
   },
   // ===== Hybrid RAG (retrieval, indexing) =====
@@ -197,7 +189,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/rag',
     target: process.env.HYBRID_RAG_URL || 'http://localhost:3022',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/rag': '/api/v1/rag' },
+    pathRewrite: { '^/': '/api/v1/rag/' },
     requiresAuth: true
   },
   // ===== Workflow engine =====
@@ -205,7 +197,6 @@ const services: ServiceConfig[] = [
     path: '/api/v1/workflows',
     target: process.env.WORKFLOW_ENGINE_URL || 'http://localhost:3011',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/workflows': '' },
     requiresAuth: true
   },
   // ===== Auto builder (app generation) =====
@@ -213,7 +204,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/builder',
     target: process.env.AUTO_BUILDER_URL || 'http://localhost:3018',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/builder': '/api/builder' },
+    pathRewrite: { '^/': '/api/builder/' },
     requiresAuth: true
   },
   // ===== Code interpreter =====
@@ -221,7 +212,6 @@ const services: ServiceConfig[] = [
     path: '/api/v1/interpreter',
     target: process.env.CODE_INTERPRETER_URL || 'http://localhost:3014',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/interpreter': '' },
     requiresAuth: true
   },
   // ===== Multi-model ensemble =====
@@ -229,7 +219,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/multi-model',
     target: process.env.MULTI_MODEL_URL || 'http://localhost:3017',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/multi-model': '/api/models' },
+    pathRewrite: { '^/': '/api/models/' },
     requiresAuth: true
   },
   // ===== Advanced memory =====
@@ -237,7 +227,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/advanced-memory',
     target: process.env.ADVANCED_MEMORY_URL || 'http://localhost:3016',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/advanced-memory': '/api/memory' },
+    pathRewrite: { '^/': '/api/memory/' },
     requiresAuth: true
   },
   // ===== LLM guardrail =====
@@ -245,7 +235,7 @@ const services: ServiceConfig[] = [
     path: '/api/v1/guardrail',
     target: process.env.LLM_GUARDRAIL_URL || 'http://localhost:3021',
     changeOrigin: true,
-    pathRewrite: { '^/api/v1/guardrail': '/api/v1/guardrail' },
+    pathRewrite: { '^/': '/api/v1/guardrail/' },
     requiresAuth: true
   }
 ];
