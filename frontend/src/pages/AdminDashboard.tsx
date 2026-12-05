@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Shield, Users, Activity, Server, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { adminService } from '@/services/api';
 import { ServiceHealth, User } from '@/types';
 import { toast } from 'sonner';
+import { useT } from '@/i18n';
 
 interface ActivityItem {
   action: string;
@@ -14,12 +15,13 @@ interface ActivityItem {
 }
 
 export default function AdminDashboard() {
+  const t = useT();
   const [health, setHealth] = useState<ServiceHealth | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [, setIsLoading] = useState(true);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [healthRes, usersRes, activityRes] = await Promise.all([
         adminService.getHealth(),
@@ -32,15 +34,15 @@ export default function AdminDashboard() {
       setUsers(usersRes.data?.data?.users ?? usersRes.data?.users ?? []);
       setActivity(activityRes.data?.data?.activity ?? activityRes.data?.activity ?? []);
     } catch {
-      toast.error('Failed to load admin data');
+      toast.error(t('admin.loadFailed'));
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -58,8 +60,8 @@ export default function AdminDashboard() {
       <div className="flex items-center gap-3">
         <Shield className="w-8 h-8 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">System administration and monitoring</p>
+          <h1 className="text-3xl font-bold">{t('admin.title')}</h1>
+          <p className="text-muted-foreground">{t('admin.subtitle')}</p>
         </div>
       </div>
 
@@ -68,7 +70,7 @@ export default function AdminDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Server className="w-5 h-5" />
-            Service Health
+            {t('admin.serviceHealth')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -97,17 +99,17 @@ export default function AdminDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Users className="w-5 h-5" />
-              Users
+              {t('admin.users')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Username</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t('admin.username')}</TableHead>
+                  <TableHead>{t('admin.email')}</TableHead>
+                  <TableHead>{t('admin.role')}</TableHead>
+                  <TableHead>{t('admin.status')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -122,7 +124,7 @@ export default function AdminDashboard() {
                     </TableCell>
                     <TableCell>
                       <Badge variant={user.isActive ? 'default' : 'destructive'}>
-                        {user.isActive ? 'Active' : 'Inactive'}
+                        {user.isActive ? t('admin.active') : t('admin.inactive')}
                       </Badge>
                     </TableCell>
                   </TableRow>
@@ -137,7 +139,7 @@ export default function AdminDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Activity className="w-5 h-5" />
-              Recent Activity
+              {t('admin.recentActivity')}
             </CardTitle>
           </CardHeader>
           <CardContent>
