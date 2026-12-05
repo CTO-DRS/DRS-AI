@@ -13,6 +13,7 @@
 #      (full UI, canned answers, no backend) is the default.
 #
 # Until the three secrets exist, this workflow skips the deploy and stays green.
+# (Secrets cannot be referenced in a job-level `if`, so the gate is a step.)
 
 name: Vercel Deploy
 
@@ -28,22 +29,31 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN_IS_SET: ${{ secrets.VERCEL_TOKEN != '' }}
       VITE_DEMO_MODE: ${{ vars.VERCEL_DEMO_MODE || 'true' }}
-    # Skip silently until the one-time Vercel setup is done. Secrets cannot be
-    # referenced in `if` directly, hence the env indirection.
-    if: ${{ env.VERCEL_TOKEN_IS_SET == 'true' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != '' }}
     steps:
+      - name: Check Vercel secrets
+        id: check
+        run: |
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "Vercel secrets not configured yet - skipping deploy (see header comments)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: ${{ steps.check.outputs.skip != 'true' }}
 
       - name: Install Vercel CLI
+        if: ${{ steps.check.outputs.skip != 'true' }}
         run: npm install --global vercel@latest
 
       - name: Pull Vercel environment information
+        if: ${{ steps.check.outputs.skip != 'true' }}
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Build project artifacts
+        if: ${{ steps.check.outputs.skip != 'true' }}
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy project artifacts
+        if: ${{ steps.check.outputs.skip != 'true' }}
         run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
