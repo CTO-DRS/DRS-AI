@@ -24,7 +24,8 @@ export default function Files() {
     try {
       setIsUploading(true);
       const response = await fileService.upload(file);
-      setUploadedFiles(prev => [...prev, response.data]);
+      // Backend envelope: { success, data: fileRecord }
+      setUploadedFiles(prev => [...prev, response.data?.data ?? response.data]);
       toast.success(`Uploaded ${file.name}`);
     } catch {
       toast.error(`Failed to upload ${file.name}`);

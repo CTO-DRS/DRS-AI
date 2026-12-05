@@ -27,9 +27,10 @@ export default function AdminDashboard() {
         adminService.getActivity()
       ]);
 
-      setHealth(healthRes.data);
-      setUsers(usersRes.data.users);
-      setActivity(activityRes.data.activity);
+      // Backend envelopes: { success, data: ... }
+      setHealth(healthRes.data?.data ?? healthRes.data);
+      setUsers(usersRes.data?.data?.users ?? usersRes.data?.users ?? []);
+      setActivity(activityRes.data?.data?.activity ?? activityRes.data?.activity ?? []);
     } catch {
       toast.error('Failed to load admin data');
     } finally {

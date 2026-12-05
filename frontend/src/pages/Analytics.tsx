@@ -12,7 +12,8 @@ export default function Analytics() {
   const loadStats = async () => {
     try {
       const response = await adminService.getStats();
-      setStats(response.data);
+      // Backend envelope: { success, data: stats }
+      setStats(response.data?.data ?? response.data);
     } catch {
       toast.error('Failed to load analytics');
     } finally {
