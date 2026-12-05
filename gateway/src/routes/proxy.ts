@@ -27,7 +27,7 @@ const services: ServiceConfig[] = [
     requiresAuth: false,
     rateLimit: {
       windowMs: 15 * 60 * 1000, // 15 minutes
-      max: 10 // 10 attempts
+      max: Number(process.env.AUTH_RATE_LIMIT_MAX) || 10 // 10 attempts
     }
   },
   {
