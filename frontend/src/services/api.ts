@@ -53,7 +53,9 @@ export const authService = {
     api.post('/auth/refresh', { refreshToken }),
   getMe: () => api.get('/auth/me').then(r => r.data.data.user),
   setup2FA: () => api.post('/auth/2fa/setup'),
-  verify2FA: (code: string) => api.post('/auth/2fa/verify', { code })
+  verify2FA: (code: string) => api.post('/auth/2fa/verify', { code }),
+  githubConfig: () => api.get('/auth/github/config'),
+  githubExchange: (code: string) => api.post('/auth/github/exchange', { code })
 };
 
 export const chatService = {

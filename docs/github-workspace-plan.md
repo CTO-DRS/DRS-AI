@@ -127,7 +127,10 @@ chosen alternative, never silently to another account's key.
 1. **G1 Sign-in**: auth service routes, `github_accounts` model, encryption
    helper, "Continue with GitHub" button, callback page, i18n (en/ar/fr/de).
    Verified with a mock GitHub server end to end, then live once the OAuth
-   app exists.
+   app exists. **DONE (Dec 5)**: 7 e2e tests pass against the native stack
+   (`node --test scripts/e2e/github-oauth.test.cjs`); full browser loop
+   (login -> authorize -> callback -> exchange -> signed-in chat) verified
+   with headless Chrome screenshots.
 2. **G2 Read workspace**: service + gateway route + Workspace page (repo list,
    branch picker, file tree, file viewer).
 3. **G3 Write path**: editor, diff view, branch + commit + PR.

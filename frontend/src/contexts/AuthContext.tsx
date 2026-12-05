@@ -16,6 +16,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string, twoFactorCode?: string) => Promise<void>;
+  loginWithGithub: (code: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   refreshToken: () => Promise<void>;
@@ -56,6 +57,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       const err = error as { response?: { data?: { error?: { message?: string } } } };
       toast.error(err.response?.data?.error?.message || 'Registration failed');
+      throw error;
+    }
+  };
+
+  const loginWithGithub = async (code: string) => {
+    try {
+      const response = await authService.githubExchange(code);
+      // Same envelope as login: { success, data: { user, tokens } }
+      const { user, tokens } = response.data?.data ?? {};
+
+      localStorage.setItem('tokens', JSON.stringify(tokens));
+      setUser(user);
+      toast.success('Welcome back!');
+    } catch (error) {
+      const err = error as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(err.response?.data?.error?.message || 'GitHub sign-in failed');
       throw error;
     }
   };
@@ -111,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: !!user,
       isLoading,
       login,
+      loginWithGithub,
       register,
       logout,
       refreshToken

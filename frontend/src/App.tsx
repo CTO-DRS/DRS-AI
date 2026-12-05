@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { I18nProvider } from '@/i18n';
 import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider } from '@/contexts/AuthContext';
+import GithubCallback from '@/pages/GithubCallback';
 import { ChatProvider } from '@/contexts/ChatContext';
 import Layout from '@/components/Layout';
 import Login from '@/pages/Login';
@@ -50,6 +51,7 @@ function App() {
                 <Routes>
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
+                  <Route path="/auth/github/callback" element={<GithubCallback />} />
                 <Route path="/" element={
                   <ProtectedRoute>
                     <Layout />

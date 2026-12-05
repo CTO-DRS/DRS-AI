@@ -6,6 +6,15 @@ http.createServer((req, res) => {
   let body = '';
   req.on('data', (c) => (body += c));
   req.on('end', () => {
+    if (req.url.startsWith('/login/oauth/authorize')) {
+      // Browser entry point: GitHub would show a consent screen; the mock just
+      // bounces straight back with a code for the demo user.
+      const q = new URL(req.url, 'http://x').searchParams;
+      const code = process.env.MOCK_USER || 'u:42:OctoDemo:octo-demo@example.com:1';
+      const dest = `${q.get('redirect_uri')}?code=${encodeURIComponent(code)}&state=${encodeURIComponent(q.get('state') || '')}`;
+      res.writeHead(302, { location: dest });
+      return res.end();
+    }
     if (req.url.startsWith('/login/oauth/access_token')) {
       const { code } = JSON.parse(body || '{}');
       if (!code || !code.startsWith('u:')) return send({ error: 'bad_verification_code' });

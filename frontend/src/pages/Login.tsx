@@ -1,12 +1,14 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
+import { authService, getApiUrl } from '@/services/api';
 import { useT } from '@/i18n';
 import { Sparkles, Loader2, Eye, EyeOff } from 'lucide-react';
+import { GithubIcon } from '@/components/icons/github';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -19,6 +21,25 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [githubEnabled, setGithubEnabled] = useState(false);
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    // The backend bounces OAuth failures back to /login?github_error=CODE.
+    const githubError = searchParams.get('github_error');
+    if (githubError) {
+      setError(t(githubError === 'ACCESS_DENIED' ? 'auth.githubAccessDenied' : 'auth.githubSignInFailed'));
+    }
+    authService.githubConfig()
+      .then((r) => setGithubEnabled(!!r.data?.data?.enabled))
+      .catch(() => setGithubEnabled(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleGithubLogin = () => {
+    // Full-page redirect: the gateway starts the OAuth dance with GitHub.
+    window.location.href = `${getApiUrl()}/auth/github/login`;
+  };
 
   if (isAuthenticated) {
     navigate('/');
@@ -129,6 +150,26 @@ export default function Login() {
                 t('auth.signIn')
               )}
             </Button>
+
+            {githubEnabled && (
+              <>
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">
+                      {t('auth.orContinueWith')}
+                    </span>
+                  </div>
+                </div>
+
+                <Button type="button" variant="outline" className="w-full" onClick={handleGithubLogin}>
+                  <GithubIcon className="w-4 h-4 me-2" />
+                  {t('auth.continueWithGithub')}
+                </Button>
+              </>
+            )}
 
             <p className="text-sm text-center text-muted-foreground">
               {t('auth.noAccount')}{' '}
