@@ -4,7 +4,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { workspaceService } from '@/services/api';
 import { useT } from '@/i18n';
 import { EmptyState } from '@/components/EmptyState';
-import { FolderGit2, Folder, FileCode2, ChevronRight, Loader2, Lock } from 'lucide-react';
+import { FolderGit2, Folder, FileCode2, ChevronRight, Loader2, Lock, Pencil, GitPullRequest, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface RepoSummary {
   id: number;
@@ -43,6 +45,13 @@ export default function Workspace() {
   const [file, setFile] = useState<{ path: string; content: string; truncated: boolean } | null>(null);
   const [loadingTree, setLoadingTree] = useState(false);
   const [loadingFile, setLoadingFile] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [commitMessage, setCommitMessage] = useState('');
+  const [workBranch, setWorkBranch] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [prUrl, setPrUrl] = useState('');
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     workspaceService.listRepos()
@@ -67,6 +76,13 @@ export default function Workspace() {
   }, [selectedRepo, repos]);
 
   useEffect(() => {
+    setEditing(false);
+    setDraft('');
+    setPrUrl('');
+    setActionError('');
+  }, [selectedRepo, branch, path, file?.path]);
+
+  useEffect(() => {
     if (!selectedRepo || !branch) return;
     const [owner, repo] = selectedRepo.split('/');
     setLoadingTree(true);
@@ -88,6 +104,69 @@ export default function Workspace() {
       .then((r) => setFile(r.data?.data?.file ?? null))
       .catch(() => setFile(null))
       .finally(() => setLoadingFile(false));
+  };
+
+  const startEdit = () => {
+    if (!file) return;
+    setDraft(file.content);
+    setCommitMessage(`Update ${file.path}`);
+    setEditing(true);
+    setPrUrl('');
+    setActionError('');
+  };
+
+  // Propose a change: commit onto a drs-ai/<slug> branch (created on demand),
+  // then optionally open a PR back to the selected branch.
+  const saveChange = async () => {
+    if (!file || !selectedRepo || !commitMessage.trim()) return;
+    const [owner, repo] = selectedRepo.split('/');
+    setSaving(true);
+    setActionError('');
+    try {
+      let target = workBranch;
+      if (!target) {
+        const base = file.path.split('/').pop() || 'file';
+        const slug = base.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'edit';
+        const res = await workspaceService.createBranch(owner, repo, `edit-${slug}`, branch);
+        target = res.data?.data?.branch;
+        setWorkBranch(target);
+      }
+      await workspaceService.upsertFile(owner, repo, {
+        path: file.path,
+        content: draft,
+        message: commitMessage.trim(),
+        branch: target
+      });
+      const refreshed = await workspaceService.readFile(owner, repo, file.path, target);
+      setFile(refreshed.data?.data?.file ?? null);
+      setBranch(target);
+      setEditing(false);
+    } catch {
+      setActionError(t('workspace.saveFailed'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openPr = async () => {
+    if (!selectedRepo || !workBranch) return;
+    const [owner, repo] = selectedRepo.split('/');
+    const base = repos?.find((x) => x.fullName === selectedRepo)?.defaultBranch || 'main';
+    setSaving(true);
+    setActionError('');
+    try {
+      const res = await workspaceService.createPullRequest(owner, repo, {
+        title: commitMessage.trim() || `Update ${file?.path}`,
+        head: workBranch,
+        base
+      });
+      const url = res.data?.data?.pullRequest?.url;
+      if (url) setPrUrl(url);
+    } catch {
+      setActionError(t('workspace.prFailed'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const crumbs = path ? path.split('/') : [];
@@ -176,14 +255,56 @@ export default function Workspace() {
                         ))
                       )}
                     </div>
-                    <div className="overflow-auto border rounded-md bg-muted/30">
+                    <div className="overflow-auto border rounded-md bg-muted/30 flex flex-col">
                       {loadingFile ? (
                         <div className="flex justify-center p-6"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
                       ) : file ? (
-                        <div>
-                          {file.truncated && <p className="text-xs text-muted-foreground p-2 border-b">{t('workspace.truncated')}</p>}
-                          <pre className="text-xs p-3 whitespace-pre-wrap break-words font-mono">{file.content}</pre>
-                        </div>
+                        editing ? (
+                          <div className="flex flex-col gap-2 p-2 h-full">
+                            <textarea
+                              className="flex-1 min-h-48 w-full rounded-md border bg-background p-2 text-xs font-mono resize-none"
+                              value={draft}
+                              onChange={(e) => setDraft(e.target.value)}
+                            />
+                            <Input
+                              value={commitMessage}
+                              onChange={(e) => setCommitMessage(e.target.value)}
+                              placeholder={t('workspace.commitMessage')}
+                              className="text-xs"
+                            />
+                            <div className="flex items-center gap-2">
+                              <Button size="sm" onClick={saveChange} disabled={saving || !commitMessage.trim()}>
+                                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('workspace.saveChange')}
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={saving}>
+                                <X className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col h-full">
+                            <div className="flex items-center justify-between gap-2 p-2 border-b">
+                              <span className="text-xs text-muted-foreground truncate">{file.path}{file.truncated ? ` (${t('workspace.truncated')})` : ''}</span>
+                              <div className="flex items-center gap-1">
+                                {workBranch && (
+                                  <Button size="sm" variant="outline" className="h-7 text-xs" onClick={openPr} disabled={saving}>
+                                    <GitPullRequest className="w-3.5 h-3.5 me-1" />{t('workspace.openPr')}
+                                  </Button>
+                                )}
+                                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={startEdit} disabled={file.truncated}>
+                                  <Pencil className="w-3.5 h-3.5 me-1" />{t('workspace.edit')}
+                                </Button>
+                              </div>
+                            </div>
+                            {prUrl && (
+                              <a href={prUrl} target="_blank" rel="noreferrer" className="text-xs text-primary underline p-2 border-b block truncate">
+                                {prUrl}
+                              </a>
+                            )}
+                            {actionError && <p className="text-xs text-destructive p-2 border-b">{actionError}</p>}
+                            <pre className="text-xs p-3 whitespace-pre-wrap break-words font-mono overflow-auto flex-1">{file.content}</pre>
+                          </div>
+                        )
                       ) : (
                         <p className="text-sm text-muted-foreground p-3">{t('workspace.selectFile')}</p>
                       )}

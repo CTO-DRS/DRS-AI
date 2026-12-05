@@ -72,7 +72,16 @@ export const workspaceService = {
   readFile: (owner: string, repo: string, path: string, ref?: string) =>
     api.get(`/auth/github/workspace/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`, {
       params: { path, ref, type: 'file' }
-    })
+    }),
+  createBranch: (owner: string, repo: string, slug: string, fromBranch?: string) =>
+    api.post(`/auth/github/workspace/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`, {
+      slug,
+      ...(fromBranch ? { fromBranch } : {})
+    }),
+  upsertFile: (owner: string, repo: string, data: { path: string; content: string; message: string; branch: string }) =>
+    api.put(`/auth/github/workspace/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`, data),
+  createPullRequest: (owner: string, repo: string, data: { title: string; body?: string; head: string; base: string }) =>
+    api.post(`/auth/github/workspace/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`, data)
 };
 
 export const chatService = {
