@@ -27,14 +27,16 @@ const navItems = [
   { path: '/settings', icon: Settings, labelKey: 'nav.settings' },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
   const { user } = useAuth();
   const t = useT();
   const isAdmin = user?.role === 'admin';
 
   return (
-    <aside className="w-64 bg-card border-e border-border flex flex-col">
-      <div className="p-6 border-b border-border">
+    <>
+    {open && <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={onClose} aria-hidden="true" />}
+    <aside className={`fixed inset-y-0 start-0 z-50 w-64 max-w-[80vw] bg-card border-e border-border flex flex-col overflow-y-auto transition-transform duration-200 md:static md:z-auto md:max-w-none md:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'}`}>
+      <div className="p-4 md:p-6 border-b border-border">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
             <Sparkles className="w-5 h-5 text-white" />
@@ -51,8 +53,9 @@ export default function Sidebar() {
           <NavLink
             key={item.path}
             to={item.path}
+            onClick={onClose}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+              `flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-lg transition-colors ${
                 isActive
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -67,8 +70,9 @@ export default function Sidebar() {
         {isAdmin && (
           <NavLink
             to="/admin"
+            onClick={onClose}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+              `flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-lg transition-colors ${
                 isActive
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -93,5 +97,6 @@ export default function Sidebar() {
         </div>
       </div>
     </aside>
+    </>
   );
 }

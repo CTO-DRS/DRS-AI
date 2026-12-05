@@ -73,3 +73,11 @@
     @apply bg-background text-foreground;
   }
 }
+/* Mobile: no iOS focus-zoom, no horizontal scroll, safe areas */
+@layer base {
+  html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (max-width: 767px) {
+  input, textarea, select { font-size: 16px !important; }
+}

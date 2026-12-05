@@ -1,4 +1,4 @@
-import { Moon, Sun, Bell, LogOut, Globe, Check } from 'lucide-react';
+import { Moon, Sun, Bell, LogOut, Globe, Check, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -12,18 +12,21 @@ import { useTheme } from '@/components/theme-provider';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n, LANGS } from '@/i18n';
 
-export default function Header() {
+export default function Header({ onMenu }: { onMenu?: () => void }) {
   const { theme, setTheme } = useTheme();
   const { logout } = useAuth();
   const { lang, setLang, t } = useI18n();
 
   return (
-    <header className="h-16 border-b border-border bg-card flex items-center justify-between px-6">
-      <div>
-        <h2 className="text-lg font-semibold">{t('header.welcome')}</h2>
+    <header className="h-14 md:h-16 border-b border-border bg-card flex items-center justify-between gap-2 px-3 md:px-6">
+      <div className="flex items-center gap-2 min-w-0">
+        <Button variant="ghost" size="icon" className="md:hidden shrink-0" aria-label="Menu" title="Menu" onClick={onMenu}>
+          <Menu className="w-5 h-5" />
+        </Button>
+        <h2 className="text-base md:text-lg font-semibold truncate">{t('header.welcome')}</h2>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-0 md:gap-2 shrink-0">
         {/* Language switcher (ar / en / fr / de, RTL-aware) */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -12,8 +12,7 @@ import {
   Download,
   Mic,
   RefreshCw,
-  Search,
-} from 'lucide-react';
+  Search, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -49,6 +48,7 @@ export default function Chat() {
   const [input, setInput] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [showList, setShowList] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -176,9 +176,10 @@ export default function Chat() {
   const canRegenerate = !isStreaming && !isLoading && lastMessage?.role === 'assistant' && !!lastMessage.content;
 
   return (
-    <div className="flex h-[calc(100vh-8rem)]">
+    <div className="relative flex h-[calc(100dvh-6.5rem)] md:h-[calc(100dvh-8rem)]">
+      {showList && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setShowList(false)} aria-hidden="true" />}
       {/* Conversations Sidebar */}
-      <div className="w-64 border-e border-border bg-card flex flex-col">
+      <div className={`${showList ? 'flex absolute inset-y-0 start-0 z-30 shadow-xl' : 'hidden'} md:flex md:static md:shadow-none w-64 max-w-[80vw] md:max-w-none border-e border-border bg-card flex-col`}>
         <div className="p-4 border-b border-border space-y-2">
           <Button onClick={createConversation} className="w-full">
             <Plus className="w-4 h-4 me-2" />
@@ -201,7 +202,7 @@ export default function Chat() {
               <div
                 key={conv.id}
                 className="group flex items-center justify-between p-3 rounded-lg hover:bg-accent cursor-pointer"
-                onClick={() => loadConversation(conv.id)}
+                onClick={() => { loadConversation(conv.id); setShowList(false); }}
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">
@@ -214,7 +215,7 @@ export default function Chat() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="opacity-0 group-hover:opacity-100 h-8 w-8"
+                  className="md:opacity-0 md:group-hover:opacity-100 h-10 w-10 md:h-8 md:w-8"
                   title={t('common.delete')}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -232,9 +233,12 @@ export default function Chat() {
       {/* Chat Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Model selector + export */}
-        <div className="p-4 border-b border-border flex items-center justify-between gap-2">
+        <div className="p-2 md:p-4 border-b border-border flex items-center justify-between gap-2">
+          <Button variant="outline" size="icon" className="md:hidden shrink-0" aria-label={t('chat.newChat')} onClick={() => setShowList(true)}>
+            <MessageSquare className="w-4 h-4" />
+          </Button>
           <Select value={selectedModel} onValueChange={setSelectedModel}>
-            <SelectTrigger className="w-64">
+            <SelectTrigger className="w-full min-w-0 md:w-64">
               <SelectValue placeholder={t('chat.selectModel')} />
             </SelectTrigger>
             <SelectContent>
@@ -253,13 +257,13 @@ export default function Chat() {
             title={t('chat.exportChat')}
             aria-label={t('chat.exportChat')}
           >
-            <Download className="w-4 h-4 me-2" />
-            {t('chat.exportChat')}
+            <Download className="w-4 h-4 md:me-2" />
+            <span className="hidden md:inline">{t('chat.exportChat')}</span>
           </Button>
         </div>
 
         {/* Messages */}
-        <ScrollArea className="flex-1 p-4">
+        <ScrollArea className="flex-1 p-2 md:p-4">
           <div className="space-y-4 max-w-3xl mx-auto">
             {messages.length === 0 && (
               <div className="text-center py-12">
@@ -366,7 +370,7 @@ export default function Chat() {
         </ScrollArea>
 
         {/* Input — multiline (Shift+Enter for newline, Enter to send) + voice */}
-        <div className="p-4 border-t border-border">
+        <div className="p-2 md:p-4 border-t border-border">
           <div className="max-w-3xl mx-auto flex gap-2 items-end">
             <Textarea
               ref={textareaRef}
