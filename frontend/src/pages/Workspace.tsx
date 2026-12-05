@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { workspaceService } from '@/services/api';
+import { chatService, workspaceService } from '@/services/api';
 import { useT } from '@/i18n';
 import { EmptyState } from '@/components/EmptyState';
-import { FolderGit2, Folder, FileCode2, ChevronRight, Loader2, Lock, Pencil, GitPullRequest, X } from 'lucide-react';
+import { FolderGit2, Folder, FileCode2, ChevronRight, Loader2, Lock, Pencil, GitPullRequest, X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -33,6 +33,29 @@ interface ContentEntry {
   sha: string;
 }
 
+/** Naive LCS line diff: old/new lines prefixed with -/+/space. */
+function diffLines(oldText: string, newText: string): string[] {
+  const a = oldText.split('\n');
+  const b = newText.split('\n');
+  const m = a.length, n = b.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const out: string[] = [];
+  let i = 0, j = 0;
+  while (i < m && j < n) {
+    if (a[i] === b[j]) { out.push(' ' + a[i]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push('-' + a[i]); i++; }
+    else { out.push('+' + b[j]); j++; }
+  }
+  while (i < m) out.push('-' + a[i++]);
+  while (j < n) out.push('+' + b[j++]);
+  return out;
+}
+
 export default function Workspace() {
   const t = useT();
   const [repos, setRepos] = useState<RepoSummary[] | null>(null);
@@ -52,6 +75,12 @@ export default function Workspace() {
   const [saving, setSaving] = useState(false);
   const [prUrl, setPrUrl] = useState('');
   const [actionError, setActionError] = useState('');
+  // AI proposal (G4): ask the assistant to propose an edit to the open file,
+  // review the diff, then apply it through the normal edit -> branch -> PR flow.
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiInstruction, setAiInstruction] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiProposal, setAiProposal] = useState<string | null>(null);
 
   useEffect(() => {
     workspaceService.listRepos()
@@ -104,6 +133,38 @@ export default function Workspace() {
       .then((r) => setFile(r.data?.data?.file ?? null))
       .catch(() => setFile(null))
       .finally(() => setLoadingFile(false));
+  };
+
+  const proposeEdit = async () => {
+    if (!file || !aiInstruction.trim()) return;
+    setAiBusy(true);
+    setActionError('');
+    setAiProposal(null);
+    try {
+      const models = await chatService.getModels();
+      const model = models.data?.data?.models?.[0]?.id;
+      if (!model) throw new Error('no model');
+      const prompt = [
+        `You are editing the file "${file.path}" in a GitHub repository.`,
+        `Apply this instruction: ${aiInstruction.trim()}`,
+        'Return ONLY the full updated file content inside a single fenced code block, with no commentary.',
+        '',
+        'Current file content:',
+        '```',
+        file.content,
+        '```'
+      ].join('\n');
+      const res = await chatService.generate(prompt, model);
+      const text: string = res.data?.data?.message?.content ?? res.data?.data?.text ?? '';
+      const fence = text.match(/```[a-zA-Z0-9]*\n([\s\S]*?)```/);
+      const proposed = (fence ? fence[1] : text).replace(/\n$/, '');
+      if (!proposed.trim()) throw new Error('empty proposal');
+      setAiProposal(proposed);
+    } catch {
+      setActionError(t('workspace.proposalFailed'));
+    } finally {
+      setAiBusy(false);
+    }
   };
 
   const startEdit = () => {
@@ -291,11 +352,49 @@ export default function Workspace() {
                                     <GitPullRequest className="w-3.5 h-3.5 me-1" />{t('workspace.openPr')}
                                   </Button>
                                 )}
+                                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAiOpen((v) => !v)} disabled={file.truncated}>
+                                  <Sparkles className="w-3.5 h-3.5 me-1" />{t('workspace.askAi')}
+                                </Button>
                                 <Button size="sm" variant="outline" className="h-7 text-xs" onClick={startEdit} disabled={file.truncated}>
                                   <Pencil className="w-3.5 h-3.5 me-1" />{t('workspace.edit')}
                                 </Button>
                               </div>
                             </div>
+                            {aiOpen && (
+                              <div className="p-2 border-b space-y-2">
+                                <div className="flex items-center gap-2">
+                                  <Input
+                                    value={aiInstruction}
+                                    onChange={(e) => setAiInstruction(e.target.value)}
+                                    placeholder={t('workspace.aiInstructionPlaceholder')}
+                                    className="text-xs"
+                                    onKeyDown={(e) => { if (e.key === 'Enter') proposeEdit(); }}
+                                  />
+                                  <Button size="sm" className="h-8 text-xs shrink-0" onClick={proposeEdit} disabled={aiBusy || !aiInstruction.trim()}>
+                                    {aiBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('workspace.propose')}
+                                  </Button>
+                                </div>
+                                {aiProposal !== null && (
+                                  <div className="space-y-2">
+                                    <div className="max-h-48 overflow-auto rounded border bg-background p-2 text-xs font-mono">
+                                      {diffLines(file.content, aiProposal).map((line, i) => (
+                                        <div key={i} className={line.startsWith('+') ? 'text-green-400' : line.startsWith('-') ? 'text-red-400 line-through opacity-70' : 'text-muted-foreground'}>
+                                          {line || ' '}
+                                        </div>
+                                      ))}
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <Button size="sm" className="h-7 text-xs" onClick={() => { setDraft(aiProposal); setEditing(true); setAiProposal(null); setAiOpen(false); }}>
+                                        {t('workspace.applyProposal')}
+                                      </Button>
+                                      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setAiProposal(null)}>
+                                        {t('workspace.discardProposal')}
+                                      </Button>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                             {prUrl && (
                               <a href={prUrl} target="_blank" rel="noreferrer" className="text-xs text-primary underline p-2 border-b block truncate">
                                 {prUrl}

@@ -65,17 +65,17 @@ export function demoAdapter(config: InternalAxiosRequestConfig): Promise<AxiosRe
   // GitHub workspace, answered with a canned demo repository so the workspace
   // page works in the static demo.
   const demoTree = [
-    { path: 'README.md', type: 'blob', sha: 'demo', size: 220 },
-    { path: 'src', type: 'tree', sha: 'demo' },
-    { path: 'src/index.ts', type: 'blob', sha: 'demo', size: 340 },
-    { path: 'src/app.ts', type: 'blob', sha: 'demo', size: 180 }
+    { name: 'README.md', path: 'README.md', type: 'file', sha: 'demo', size: 220 },
+    { name: 'src', path: 'src', type: 'dir', sha: 'demo', size: 0 },
+    { name: 'index.ts', path: 'src/index.ts', type: 'file', sha: 'demo', size: 340 },
+    { name: 'app.ts', path: 'src/app.ts', type: 'file', sha: 'demo', size: 180 }
   ];
   const demoFile = (path: string) => ({
-    path,
-    content: typeof window !== 'undefined'
-      ? window.btoa(`// ${path} (demo content)\n// In a connected deployment this file comes from the linked GitHub account.\nexport const demo = true;\n`)
-      : '',
-    sha: 'demo', size: 120, encoding: 'base64'
+    file: {
+      path,
+      content: `// ${path} (demo content)\n// In a connected deployment this file comes from the linked GitHub account.\nexport const demo = true;\n`,
+      truncated: false
+    }
   });
   if (url.endsWith('/workspace/repos')) return Promise.resolve(ok(config, { repos: [{ id: 1, name: 'demo-app', fullName: 'octodemo/demo-app', private: false, defaultBranch: 'main', description: 'Demo repository (demo mode - connect GitHub for your real repos)', language: 'TypeScript', updatedAt: new Date().toISOString() }] }));
   if (url.includes('/workspace/repos/') && url.endsWith('/branches')) return Promise.resolve(ok(config, { branches: [{ name: 'main', sha: 'demo', protected: true }] }));
