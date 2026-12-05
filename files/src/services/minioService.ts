@@ -50,6 +50,23 @@ export class MinioService {
     }
   }
 
+  async listFiles(prefix: string): Promise<Array<{ name: string; size: number; lastModified: Date }>> {
+    try {
+      const stream = minioClient.listObjectsV2(BUCKET, prefix, true);
+      const files: Array<{ name: string; size: number; lastModified: Date }> = [];
+      return new Promise((resolve, reject) => {
+        stream.on('data', (obj: any) => {
+          if (obj.name) files.push({ name: obj.name, size: obj.size, lastModified: obj.lastModified });
+        });
+        stream.on('end', () => resolve(files));
+        stream.on('error', reject);
+      });
+    } catch (error) {
+      logger.error('Failed to list files:', error);
+      throw error;
+    }
+  }
+
   async deleteFile(objectName: string): Promise<void> {
     try {
       await minioClient.removeObject(BUCKET, objectName);

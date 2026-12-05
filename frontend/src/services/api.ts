@@ -71,6 +71,8 @@ export const fileService = {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
+  list: () => api.get('/files'),
+  remove: (fileId: string) => api.delete(`/files/${fileId}`),
   process: (file: File) => {
     const formData = new FormData();
     formData.append('file', file);

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Upload, FileText, X, Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,21 @@ import { toast } from 'sonner';
 export default function Files() {
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadedFiles, setUploadedFiles] = useState<Array<{ originalName: string; size: number; processed?: { text: string } }>>([]);
+  const [uploadedFiles, setUploadedFiles] = useState<Array<{ fileId: string; originalName: string; size: number; uploadedAt?: string; processed?: { text: string } }>>([]);
+
+  const loadFiles = useCallback(async () => {
+    try {
+      const response = await fileService.list();
+      // Backend envelope: { success, data: { files } }
+      setUploadedFiles(response.data?.data?.files ?? response.data?.files ?? []);
+    } catch {
+      // Listing is best-effort; uploads still work without it.
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFiles();
+  }, [loadFiles]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -23,9 +37,8 @@ export default function Files() {
   const uploadFile = async (file: File) => {
     try {
       setIsUploading(true);
-      const response = await fileService.upload(file);
-      // Backend envelope: { success, data: fileRecord }
-      setUploadedFiles(prev => [...prev, response.data?.data ?? response.data]);
+      await fileService.upload(file);
+      await loadFiles();
       toast.success(`Uploaded ${file.name}`);
     } catch {
       toast.error(`Failed to upload ${file.name}`);
@@ -52,8 +65,14 @@ export default function Files() {
   };
 
 
-  const removeFile = (index: number) => {
-    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  const removeFile = async (fileId: string) => {
+    try {
+      await fileService.remove(fileId);
+      setUploadedFiles(prev => prev.filter((f) => f.fileId !== fileId));
+      toast.success('File deleted');
+    } catch {
+      toast.error('Failed to delete file');
+    }
   };
 
   return (
@@ -108,27 +127,36 @@ export default function Files() {
         </CardContent>
       </Card>
 
-      {uploadedFiles.length > 0 && (
+      {uploadedFiles.length === 0 ? (
+        <Card>
+          <CardContent className="p-8 text-center text-muted-foreground">
+            <FileText className="w-10 h-10 mx-auto mb-3 opacity-40" />
+            <p>No files uploaded yet.</p>
+            <p className="text-sm mt-1">Upload a document above to chat about its contents.</p>
+          </CardContent>
+        </Card>
+      ) : (
         <div className="space-y-4">
           <h3 className="text-lg font-medium">Uploaded Files</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {uploadedFiles.map((file, index) => (
-              <Card key={index}>
+            {uploadedFiles.map((file) => (
+              <Card key={file.fileId}>
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
                       <FileText className="w-8 h-8 text-blue-500" />
                       <div>
                         <p className="font-medium">{file.originalName}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {(file.size / 1024).toFixed(2)} KB
+                        <p className="text-xs text-muted-foreground">
+                          {(file.size / 1024).toFixed(1)} KB
+                          {file.uploadedAt ? ` - ${new Date(file.uploadedAt).toLocaleDateString()}` : ''}
                         </p>
                       </div>
                     </div>
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => removeFile(index)}
+                      onClick={() => removeFile(file.fileId)}
                     >
                       <X className="w-4 h-4" />
                     </Button>
