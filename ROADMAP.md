@@ -21,13 +21,14 @@ A new user can:
 
 ## In progress
 
-- [ ] Fresh-deploy path audit and fixes: `.env.example` completeness, first-boot model pull, health-gated startup order
+- [x] Fresh-deploy path audit and fixes: `.env.example` completeness, minio registry move
+- [x] First-boot model pull: router auto-pulls the default Ollama model in the background on startup (`OLLAMA_AUTO_PULL=false` to disable)
 
 ## Next (by impact)
 
 - [ ] End-to-end chat verification on a real deployment (codespace or user machine): register, login, send message, streamed reply, reload persistence
 - [ ] Frontend lint cleanup (42 errors, mostly `no-explicit-any` and unused vars)
-- [ ] First-run onboarding: default model auto-pull with progress, empty-state guidance per page
+- [ ] First-run onboarding: surface model-pull progress in the UI, empty-state guidance per page
 - [ ] Demo/trial experience: optional read-only demo mode so visitors can try the UI without a local model
 - [ ] Dependency security: clear remaining Dependabot alerts (2 moderate on default branch)
 

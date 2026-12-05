@@ -134,6 +134,32 @@ app.use((req, res) => {
   });
 });
 
+// First-run onboarding: make sure the default chat model exists locally.
+// Ollama starts empty on a fresh deploy; without this every chat fails
+// until a model is pulled by hand. Runs in the background and never blocks
+// startup. Disable with OLLAMA_AUTO_PULL=false.
+const ensureDefaultModel = async (): Promise<void> => {
+  if (process.env.OLLAMA_AUTO_PULL === 'false') return;
+  const model = process.env.OLLAMA_MODEL || 'llama3.2:3b';
+  for (let attempt = 1; attempt <= 30; attempt++) {
+    try {
+      const models = await ollamaService.listModels();
+      if (models.some((m) => m.id === model || m.id.startsWith(`${model}:`))) {
+        logger.info(`Default model ${model} is available`);
+        return;
+      }
+      logger.info(`Default model ${model} not found locally - pulling in the background (can take several minutes on first boot)`);
+      await ollamaService.pullModel(model);
+      return;
+    } catch {
+      logger.warn(`Ollama not ready for model check (attempt ${attempt}/30), retrying in 10s`);
+      await new Promise((resolve) => setTimeout(resolve, 10000));
+    }
+  }
+  logger.error(`Could not ensure default model ${model}; chat will fail until a model is pulled manually (POST /models/pull)`);
+};
+void ensureDefaultModel();
+
 // Start server
 server.listen(PORT, () => {
   logger.info(`=================================`);
