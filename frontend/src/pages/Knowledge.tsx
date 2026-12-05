@@ -88,9 +88,7 @@ export default function Knowledge() {
   }, [t]);
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- mount-time data fetch; loader owns its loading flag */
     loadDocs();
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, [loadDocs]);
 
   /* ---------------- Actions ---------------- */

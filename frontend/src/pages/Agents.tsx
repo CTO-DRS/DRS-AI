@@ -244,13 +244,11 @@ export default function Agents() {
   }, [t]);
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- mount-time data fetch; each loader owns its loading flag */
     loadTeams();
     loadRuns();
     loadApprovals();
     loadMcp();
     loadA2a();
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, [loadTeams, loadRuns, loadApprovals, loadMcp, loadA2a]);
 
   // Live refresh: the WS hub re-broadcasts orchestrator events as DOM events

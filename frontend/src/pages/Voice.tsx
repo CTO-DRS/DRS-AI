@@ -78,13 +78,11 @@ export default function Voice() {
   const finalRef = useRef('');
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- mount-time capability probe; each setter owns its loading state */
     setSupported(getSpeechRecognition() !== null);
     voiceService
       .capabilities()
       .then((r) => setServerCaps({ serverStt: r.data?.data?.serverStt, serverTts: r.data?.data?.serverTts }))
       .catch(() => setServerCaps({ serverStt: false, serverTts: false }));
-    /* eslint-enable react-hooks/set-state-in-effect */
     return () => {
       try {
         recognitionRef.current?.abort();
@@ -105,8 +103,10 @@ export default function Voice() {
   const serverTranscribe = async (blob: Blob) => {
     try {
       const response = await voiceService.transcribe(blob, SPEECH_LOCALES[lang]?.slice(0, 2));
-      setFinalText(response.data.text);
-      pushHistory(response.data.text, 'heard');
+      // Backend envelope: { success, data: { text } }
+      const text = response.data?.data?.text ?? response.data?.text ?? '';
+      setFinalText(text);
+      pushHistory(text, 'heard');
       toast.success(t('voice.done'));
     } catch (error: unknown) {
       const msg =
