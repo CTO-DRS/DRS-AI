@@ -1,0 +1,38 @@
+# DRS AI Roadmap
+
+What "user-ready" means for this project and how work is ordered. Updated as items ship.
+
+## Definition of user-ready
+
+A new user can:
+
+1. **Deploy** the stack with `docker compose up` and a copied `.env.example`, on one machine, without manual fixes.
+2. **Register and log in** from a phone or desktop browser, including first-run server connection.
+3. **Chat** with a local model end to end (send, stream, regenerate, history persists across restarts).
+4. **Recover** from common failures (model missing, service down, expired session) with a clear message instead of a broken page.
+
+## Shipped
+
+- [x] Mobile-responsive web app: drawer navigation, phone-width chat, safe-area and iOS zoom fixes (verified at 390x844)
+- [x] Fresh-deploy compose env wiring and chat page restore
+- [x] Registration screen and runtime server address (ServerGate)
+- [x] Internal service ports bound to localhost; high/critical security findings closed
+- [x] MinIO image moved to quay.io (Docker Hub repo retired; fresh pulls failed)
+
+## In progress
+
+- [ ] Fresh-deploy path audit and fixes: `.env.example` completeness, first-boot model pull, health-gated startup order
+
+## Next (by impact)
+
+- [ ] End-to-end chat verification on a real deployment (codespace or user machine): register, login, send message, streamed reply, reload persistence
+- [ ] Frontend lint cleanup (42 errors, mostly `no-explicit-any` and unused vars)
+- [ ] First-run onboarding: default model auto-pull with progress, empty-state guidance per page
+- [ ] Demo/trial experience: optional read-only demo mode so visitors can try the UI without a local model
+- [ ] Dependency security: clear remaining Dependabot alerts (2 moderate on default branch)
+
+## Later
+
+- [ ] CI in GitHub Actions once billing is re-enabled (build + lint + smoke per service)
+- [ ] Release packaging: versioned images instead of local builds
+- [ ] Mobile app (React Native) parity with the web chat
