@@ -25,7 +25,7 @@ https://f-droid.org/packages/com.termux/
 pkg update && pkg upgrade -y
 
 # Install git
-curl -fsSL https://raw.githubusercontent.com/CTO-DRS/DRS-AI-Web/main/termux/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/CTO-DRS/DRS-AI/main/termux/scripts/install.sh | bash
 ```
 
 Or manually:
@@ -33,8 +33,8 @@ Or manually:
 ```bash
 # Clone the repository
 cd ~
-git clone https://github.com/CTO-DRS/DRS-AI-Web.git
-cd DRS-AI-Web/termux
+git clone https://github.com/CTO-DRS/DRS-AI.git
+cd DRS-AI/termux
 # Run installer
 bash scripts/install.sh
 ```
@@ -197,8 +197,8 @@ sed -i '/DRS AI/d' ~/.bashrc
 ## Support
 
 For issues and support:
-- GitHub Issues: https://github.com/CTO-DRS/DRS-AI-Web/issues
-- Telegram Group: https://github.com/CTO-DRS/DRS-AI-Web/discussions
+- GitHub Issues: https://github.com/CTO-DRS/DRS-AI/issues
+- Telegram Group: https://github.com/CTO-DRS/DRS-AI/discussions
 
 ## License
 

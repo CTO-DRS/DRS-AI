@@ -2,7 +2,7 @@
 
 **Memory Service for DRS AI Platform**
 
-Part of the [DRS AI](https://github.com/CTO-DRS/DRS-AI-Web) platform — an enterprise, self-hosted AI operating system composed of 40+ microservices.
+Part of the [DRS AI](https://github.com/CTO-DRS/DRS-AI) platform — an enterprise, self-hosted AI operating system composed of 40+ microservices.
 
 ## Service Port
 

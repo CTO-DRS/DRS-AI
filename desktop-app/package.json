@@ -73,9 +73,9 @@
     "electron-builder": "^24.13.3"
   },
   "author": "CTO-DRS <cto.drs@gmail.com>",
-  "homepage": "https://github.com/CTO-DRS/DRS-AI-Web#readme",
+  "homepage": "https://github.com/CTO-DRS/DRS-AI#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CTO-DRS/DRS-AI-Web.git"
+    "url": "https://github.com/CTO-DRS/DRS-AI.git"
   }
 }

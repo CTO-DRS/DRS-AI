@@ -400,4 +400,4 @@ docker compose logs plugin-system | grep "weather"
 
 ## Examples
 
-The [`plugin-system/`](https://github.com/CTO-DRS/DRS-AI-Web/tree/main/plugin-system) service ships the plugin runtime, loader, and lifecycle manager — inspect its source for a complete working reference.
+The [`plugin-system/`](https://github.com/CTO-DRS/DRS-AI/tree/main/plugin-system) service ships the plugin runtime, loader, and lifecycle manager — inspect its source for a complete working reference.
