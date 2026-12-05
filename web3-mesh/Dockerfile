@@ -1,6 +1,6 @@
 # DRS AI Web3 + AI Distributed Mesh Service
 
-FROM node:18-slim
+FROM node:22-slim
 
 WORKDIR /app
 

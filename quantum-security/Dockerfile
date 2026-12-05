@@ -1,6 +1,6 @@
 # DRS AI Post-Quantum Security Service
 
-FROM node:18-slim
+FROM node:22-slim
 
 WORKDIR /app
 

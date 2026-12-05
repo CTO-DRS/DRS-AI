@@ -2,7 +2,7 @@
 # Multi-stage build for optimized production image
 
 # Stage 1: Dependencies
-FROM node:18-slim AS dependencies
+FROM node:22-slim AS dependencies
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ COPY package*.json ./
 RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 
 # Stage 2: Production
-FROM node:18-slim AS production
+FROM node:22-slim AS production
 
 WORKDIR /app
 
