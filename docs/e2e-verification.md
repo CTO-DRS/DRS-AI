@@ -25,5 +25,14 @@ Bugs found and fixed by this run:
    identity rewrites were removed.
 2. Claimless JWT crashed the gateway process (fixed earlier, b4c8334).
 
-Not yet covered: chat persistence/memory service, frontend against the live
-gateway, remaining services. Next steps for Phase B.
+Browser journey (scripts/e2e/ui-journey.js, headless Chrome 390x844 against
+the live stack): register form -> redirected to /chat -> model list loads
+(smollm2:135m) -> message sent -> real model reply rendered. Passed.
+
+Reproduce: `scripts/e2e/start-native-stack.sh` (needs Redis, Ollama binaries
+and `pip install pgserver`; paths at top of the script), serve
+`frontend/dist` on :4199 and start the gateway with
+`FRONTEND_URL=http://127.0.0.1:4199` for CORS, then run the journey script.
+
+Not yet covered: chat persistence/memory service, files/voice services,
+Docker/compose/nginx layer.
