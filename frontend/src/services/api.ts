@@ -177,4 +177,16 @@ export const toolsService = {
     api.post('/tools/web-search', { query, maxResults })
 };
 
+// ===== Prompt library =====
+export const promptsService = {
+  list: () => api.get('/memory/prompts'),
+  get: (id: string) => api.get(`/memory/prompts/${id}`),
+  create: (data: { name: string; template: string; description?: string; variables?: string[] }) =>
+    api.post('/memory/prompts', data),
+  update: (id: string, data: any) => api.put(`/memory/prompts/${id}`, data),
+  remove: (id: string) => api.delete(`/memory/prompts/${id}`),
+  render: (id: string, variables: Record<string, string>) =>
+    api.post(`/memory/prompts/${id}/render`, { variables })
+};
+
 export default api;

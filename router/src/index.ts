@@ -8,6 +8,7 @@ import { WebSocketServer } from 'ws';
 import modelRoutes from './routes/models';
 import chatRoutes from './routes/chat';
 import providerRoutes from './routes/providers';
+import openaiRoutes from './routes/openai';
 import ollamaService from './services/ollamaService';
 import logger from './utils/logger';
 
@@ -45,6 +46,8 @@ app.get('/health', async (req, res) => {
 app.use('/models', modelRoutes);
 app.use('/chat', chatRoutes);
 app.use('/providers', providerRoutes);
+// OpenAI-compatible API (baseURL http://<host>:<port>/v1)
+app.use('/v1', openaiRoutes);
 
 // WebSocket for streaming
 wss.on('connection', (ws, req) => {

@@ -39,7 +39,10 @@ export const LANGS: LangMeta[] = [
 const en = {
   nav: {
     chat: 'Chat',
-    agents: 'Agent Teams',
+    agents: 'Agents',
+    teams: 'Teams',
+    skills: 'Skills',
+    prompts: 'Prompts',
     knowledge: 'Knowledge',
     projects: 'Projects',
     files: 'Files',
@@ -334,7 +337,10 @@ export type Dictionary = typeof en;
 const ar: Dictionary = {
   nav: {
     chat: 'دردشة',
-    agents: 'فرق الوكلاء',
+    agents: 'الوكلاء',
+    teams: 'الفرق',
+    skills: 'المهارات',
+    prompts: 'الموجهات',
     knowledge: 'المعرفة',
     projects: 'المشاريع',
     files: 'الملفات',
@@ -627,7 +633,10 @@ const ar: Dictionary = {
 const fr: Dictionary = {
   nav: {
     chat: 'Chat',
-    agents: 'Équipes d\'agents',
+    agents: 'Agents',
+    teams: 'Équipes',
+    skills: 'Compétences',
+    prompts: 'Prompts',
     knowledge: 'Connaissances',
     projects: 'Projets',
     files: 'Fichiers',
