@@ -24,7 +24,7 @@ export default function MobileNav({ onMenu }: { onMenu: () => void }) {
             {t(it.labelKey)}
           </NavLink>
         ))}
-        <NavLink to="/chat" className="-mt-6 flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-400 shadow-[0_0_30px_-4px_rgba(139,92,246,0.8)] border border-white/20">
+        <NavLink to="/chat" className="-mt-6 flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500/90 to-cyan-400/90 shadow-[0_0_24px_-8px_rgba(139,92,246,0.5)] border border-white/20">
           <Sparkles className="w-6 h-6 text-white" />
         </NavLink>
         {items2.map((it) => (

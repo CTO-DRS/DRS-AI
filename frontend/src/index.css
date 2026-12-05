@@ -96,8 +96,8 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes drs-aurora {
-  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; }
-  50% { transform: translate(6%, -4%) scale(1.12); opacity: 0.8; }
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  50% { transform: translate(6%, -4%) scale(1.12); opacity: 0.6; }
 }
 @keyframes drs-float {
   0%, 100% { transform: translateY(0); }
@@ -106,12 +106,12 @@
 .drs-fade-up { animation: drs-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* Neon identity details */
-.dark ::selection { background: hsl(262 83% 58% / 0.4); }
+.dark ::selection { background: hsl(262 70% 55% / 0.3); }
 .dark *::-webkit-scrollbar-thumb { background: hsl(258 30% 25%); border-radius: 8px; }
 .dark *::-webkit-scrollbar-thumb:hover { background: hsl(262 50% 40%); }
 .dark .drs-neon-btn {
-  background: linear-gradient(135deg, hsl(262 83% 60%), hsl(199 89% 48%));
+  background: linear-gradient(135deg, hsl(262 65% 55%), hsl(199 70% 45%));
   color: white;
-  box-shadow: 0 0 24px -6px hsl(262 83% 60% / 0.7);
+  box-shadow: 0 0 20px -8px hsl(262 65% 55% / 0.4);
 }
-.dark .drs-neon-btn:hover { box-shadow: 0 0 32px -6px hsl(199 89% 55% / 0.8); }
+.dark .drs-neon-btn:hover { box-shadow: 0 0 26px -8px hsl(199 70% 50% / 0.5); }

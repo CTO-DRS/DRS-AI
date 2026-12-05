@@ -13,7 +13,7 @@ import {
   Mic,
   RefreshCw,
   Search, MessageSquare, Code2, FileText, Cpu, BarChart3, ChevronRight, Zap } from 'lucide-react';
-import { RobotMascot } from '@/components/RobotMascot';
+import robotHero from '@/assets/robot-hero.webp';
 import { FolderOpen, Image as ImageIcon, Play, Wrench, Globe, BookOpen, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -289,10 +289,10 @@ export default function Chat() {
         </div>
 
         {/* Messages */}
-        <ScrollArea className="flex-1 p-2 md:p-4 max-md:[&>[data-radix-scroll-area-viewport]]:!overflow-visible">
+        <div className="flex-1 min-h-0 overflow-y-auto p-2 md:p-4 max-md:overflow-visible">
           <div className="space-y-4 max-w-3xl mx-auto">
             {messages.length === 0 && (
-              <div className="relative text-center py-16 overflow-hidden rounded-3xl">
+              <div className="relative text-center py-16 px-4 sm:px-8 overflow-hidden rounded-3xl">
                 {availableModels.length === 0 && (
                   <div className="mb-6 mx-auto max-w-sm rounded-lg border border-border bg-card p-4 text-sm">
                     {Object.keys(pulling).length > 0 ? (
@@ -321,11 +321,11 @@ export default function Chat() {
                 {/* Signature "living core": spark in a gradient orb with
                     orbiting rings, over a soft aurora backdrop */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
-                  <div className="absolute -top-24 start-1/4 w-72 h-72 rounded-full bg-violet-600/20 blur-3xl" style={{ animation: 'drs-aurora 14s ease-in-out infinite' }} />
-                  <div className="absolute -bottom-24 end-1/4 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl" style={{ animation: 'drs-aurora 18s ease-in-out infinite reverse' }} />
+                  <div className="absolute -top-24 start-1/4 w-72 h-72 rounded-full bg-violet-500/10 blur-3xl" style={{ animation: 'drs-aurora 14s ease-in-out infinite' }} />
+                  <div className="absolute -bottom-24 end-1/4 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl" style={{ animation: 'drs-aurora 18s ease-in-out infinite reverse' }} />
                 </div>
                 <div className="relative flex flex-row items-center gap-4 sm:gap-8 mb-6 drs-fade-up" style={{ animationDelay: '0.05s' }}>
-                  <RobotMascot className="w-24 h-[88px] sm:w-48 sm:h-44 shrink-0" />
+                  <img src={robotHero} alt="" className="w-32 h-32 sm:w-64 sm:h-64 shrink-0 object-contain mix-blend-screen" loading="eager" fetchPriority="high" style={{ animation: 'drs-float 7s ease-in-out infinite' }} />
                   <div className="text-start flex-1 min-w-0">
                     <h3 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
                       {t('chat.emptyWelcome')} 👋
@@ -341,7 +341,7 @@ export default function Chat() {
                     <button
                       key={c.label}
                       onClick={() => setInput(suggestions[i % suggestions.length].text)}
-                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 ${i === 0 ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200' : 'border-violet-500/25 bg-violet-950/30 text-muted-foreground hover:border-violet-400/50 hover:text-foreground'}`}
+                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 ${i === 0 ? 'border-cyan-400/35 bg-cyan-500/10 text-cyan-200' : 'border-violet-500/25 bg-violet-950/30 text-muted-foreground hover:border-violet-400/50 hover:text-foreground'}`}
                     >
                       <c.icon className="w-3.5 h-3.5" />
                       {c.label}
@@ -357,7 +357,7 @@ export default function Chat() {
                     <button
                       key={s.text}
                       onClick={() => setInput(s.text)}
-                      className="group flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 text-start px-3.5 py-3 sm:px-4 rounded-2xl border border-violet-500/25 bg-gradient-to-r from-violet-950/40 to-cyan-950/30 backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(139,92,246,0.25),0_0_24px_-12px_rgba(34,211,238,0.5)] hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all duration-200"
+                      className="group flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 text-start px-3.5 py-3 sm:px-4 rounded-2xl border border-violet-500/25 bg-gradient-to-r from-violet-950/40 to-cyan-950/30 backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(139,92,246,0.18),0_0_20px_-12px_rgba(34,211,238,0.3)] hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all duration-200"
                     >
                       <span className={`w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br ${s.chip} flex items-center justify-center`}>
                         <s.icon className="w-5 h-5" />
@@ -471,7 +471,7 @@ export default function Chat() {
             })}
             <div ref={messagesEndRef} />
           </div>
-        </ScrollArea>
+        </div>
 
         {/* Input — multiline (Shift+Enter for newline, Enter to send) + voice */}
         <div className="p-2 md:p-4 border-t border-border max-md:sticky max-md:bottom-0 max-md:bg-background max-md:z-10">
