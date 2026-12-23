@@ -40,7 +40,7 @@
     "@types/speakeasy": "^2.0.10",
     "@types/uuid": "^9.0.7",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^5.3.3"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "sequelize": {
